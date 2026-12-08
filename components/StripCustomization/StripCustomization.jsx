@@ -10,6 +10,8 @@ export default function StripCustomization({
   onIncludeDateChange,
   captionStyle,
   onCaptionStyleChange,
+  showMark = true,
+  onShowMarkChange,
 }) {
   const captionLimit = includeDate
     ? boothCopy.captionMaxLength
@@ -63,15 +65,26 @@ export default function StripCustomization({
             ))}
           </div>
         </fieldset>
-        <label className={styles.dateToggle}>
-          <input
-            type="checkbox"
-            checked={includeDate}
-            onChange={(event) => handleDateChange(event.target.checked)}
-          />
-          <span className={styles.checkmark} aria-hidden="true" />
-          <span>{boothCopy.includeDateLabel}</span>
-        </label>
+        <div className={styles.checkboxOptions}>
+          <label className={styles.dateToggle}>
+            <input
+              type="checkbox"
+              checked={includeDate}
+              onChange={(event) => handleDateChange(event.target.checked)}
+            />
+            <span className={styles.checkmark} aria-hidden="true" />
+            <span>{boothCopy.includeDateLabel}</span>
+          </label>
+          <label className={styles.dateToggle}>
+            <input
+              type="checkbox"
+              checked={!showMark}
+              onChange={(event) => onShowMarkChange?.(!event.target.checked)}
+            />
+            <span className={styles.checkmark} aria-hidden="true" />
+            <span>{boothCopy.hideBrandMarkLabel}</span>
+          </label>
+        </div>
       </div>
     </section>
   );

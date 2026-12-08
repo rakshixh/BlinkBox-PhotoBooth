@@ -2,7 +2,7 @@
 
 import { backgrounds, boothCopy } from '@/data/data';
 import HorizontalPicker from '@/components/HorizontalPicker/HorizontalPicker';
-import BackdropSurface from '@/components/BackdropSurface/BackdropSurface';
+import BackdropSwatch from '@/components/BackdropPicker/BackdropSwatch';
 
 export default function BackdropPicker({ selected, onSelect }) {
   return (
@@ -14,7 +14,9 @@ export default function BackdropPicker({ selected, onSelect }) {
       selectedId={selected.id}
       onSelect={onSelect}
       renderSwatch={(background, className) => (
-        <BackdropSurface as="span" background={background} className={className} ariaHidden />
+        <span className={className} aria-hidden="true">
+          <BackdropSwatch background={background} />
+        </span>
       )}
     />
   );

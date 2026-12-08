@@ -3,6 +3,12 @@
 .controls {
   width: 100%;
 }
+.controls button:focus-visible,
+.controls input:focus-visible,
+.controls select:focus-visible {
+  outline: $border-strong solid var(--rust);
+  outline-offset: $space-micro;
+}
 .sourceTabs {
   height: 2.125rem;
   display: flex;
@@ -127,7 +133,16 @@
   height: 100%;
   display: block;
   object-fit: cover;
-  transform: scaleX(-1);
+  transform: none;
+}
+.liveLookCanvas {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
 }
 .cameraPlaceholder {
   position: absolute;
@@ -154,6 +169,7 @@
 }
 .countdown {
   position: absolute;
+  z-index: 3;
   inset: 0;
   display: grid;
   place-items: center;
@@ -162,6 +178,74 @@
   font: italic var(--font-countdown) var(--serif);
   text-shadow: 0 $space-tiny $space-4 var(--shadow-countdown);
   animation: pop 0.3s ease-out;
+}
+.cameraOptions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2 $space-3;
+  padding: $space-2 0;
+  color: var(--text-label);
+  font: var(--font-xs) var(--sans);
+}
+.cameraOptions > label:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+}
+.cameraOptions select {
+  min-height: 2rem;
+  padding: 0 $space-1;
+  border: $border-hairline solid var(--line);
+  background: var(--paper-panel);
+  color: var(--ink);
+  font: var(--font-xs) var(--sans);
+}
+.toggleOption {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  cursor: pointer;
+}
+.toggleOption input {
+  accent-color: var(--rust);
+}
+.cameraOptionButton {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: $space-1;
+  padding: 0 $space-2;
+  border: $border-hairline solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: var(--font-xs) var(--sans);
+}
+.cameraOptionButton:disabled {
+  opacity: 0.55;
+}
+.screenFlash {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  pointer-events: none;
+  background: $overlay-camera-flash;
+  animation: cameraFlash 0.12s ease-out forwards;
+}
+@keyframes cameraFlash {
+  0%, 45% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdown,
+  .screenFlash {
+    animation: none;
+  }
+  .screenFlash {
+    opacity: 0.4;
+  }
 }
 @keyframes pop {
   from {
@@ -175,6 +259,7 @@
 }
 .cameraError {
   position: absolute;
+  z-index: 4;
   inset: auto $space-2 $space-2;
   padding: $space-mid-small;
   color: var(--white);
@@ -227,6 +312,12 @@
   gap: $space-2;
   margin-top: $space-control-gap;
 }
+.actionButtons {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: $space-2;
+}
 .privacy {
   display: flex;
   max-width: 100%;
@@ -264,6 +355,10 @@
   letter-spacing: 0;
   white-space: nowrap;
   transition: all 0.2s;
+}
+.shareAction {
+  border-color: var(--rust);
+  background: var(--rust);
 }
 .download:hover:not(:disabled) {
   color: var(--ink);

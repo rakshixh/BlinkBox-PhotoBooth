@@ -28,7 +28,27 @@ export default function Icon({ name, size = 18 }) {
         <path d="M5 20h14" />
       </>
     ),
+    share: (
+      <>
+        <path d="M12 15V3" />
+        <path d="m7 8 5-5 5 5" />
+        <path d="M5 12v8h14v-8" />
+      </>
+    ),
+    dice: (
+      <>
+        <rect x="4.5" y="4.5" width="15" height="15" rx="2" />
+        <circle cx="8" cy="8" r="0.7" fill="currentColor" stroke="none" />
+        <circle cx="16" cy="8" r="0.7" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="0.7" fill="currentColor" stroke="none" />
+        <circle cx="8" cy="16" r="0.7" fill="currentColor" stroke="none" />
+        <circle cx="16" cy="16" r="0.7" fill="currentColor" stroke="none" />
+      </>
+    ),
+    arrowUp: <path d="m6 14 6-6 6 6" />,
+    arrowDown: <path d="m6 10 6 6 6-6" />,
     check: <path d="m5 12 4 4L19 6" />,
+    close: <path d="m6 6 12 12M18 6 6 18" />,
     photo: (
       <>
         <rect x="3.5" y="4.5" width="17" height="15" rx="1" />
@@ -47,6 +67,25 @@ export default function Icon({ name, size = 18 }) {
       <>
         <rect x="6" y="3" width="12" height="18" rx="1" />
         <path d="M8.5 5.5h7v3h-7zm0 5h7v3h-7zm0 5h7v3h-7z" />
+      </>
+    ),
+    strip4: (
+      <>
+        <rect x="6" y="3" width="12" height="18" rx="1" />
+        <path d="M8.5 4.5h7v2.5h-7zm0 4h7V11h-7zm0 4h7V15h-7zm0 4h7V19h-7z" />
+      </>
+    ),
+    mini: (
+      <>
+        <rect x="5" y="3" width="14" height="18" rx="1" />
+        <rect x="7" y="5" width="10" height="11" />
+        <path d="M8 18h8" />
+      </>
+    ),
+    story: (
+      <>
+        <rect x="5" y="2.5" width="14" height="19" rx="2" />
+        <path d="M8 7h8M8 11h8M8 15h5" />
       </>
     ),
     lock: (

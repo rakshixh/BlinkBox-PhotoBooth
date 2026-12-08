@@ -1,0 +1,68 @@
+@use '../../styles/variables' as *;
+
+.toast {
+  position: fixed;
+  z-index: 30;
+  right: max($space-4, env(safe-area-inset-right));
+  bottom: max($space-4, env(safe-area-inset-bottom));
+  display: flex;
+  max-width: min(34rem, calc(100vw - $space-6));
+  align-items: center;
+  gap: $space-2;
+  padding: $space-3 $space-2 $space-3 $space-3;
+  border: $border-hairline solid var(--line);
+  background: var(--paper-panel);
+  box-shadow: 0 $space-2 $space-6 var(--shadow-card);
+  color: var(--ink);
+  font: var(--font-body-sm) var(--sans);
+}
+.toast p {
+  margin: 0;
+  line-height: 1.35;
+}
+.lock {
+  display: grid;
+  width: $space-5;
+  height: $space-5;
+  flex: 0 0 $space-5;
+  place-items: center;
+  color: var(--status-green);
+}
+.toast a {
+  flex: 0 0 auto;
+  color: var(--rust-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: $space-tiny;
+}
+.toast button {
+  display: grid;
+  width: $space-6;
+  height: $space-6;
+  flex: 0 0 $space-6;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: var(--font-xl) var(--sans);
+}
+.toast :focus-visible {
+  outline: $border-strong solid var(--rust);
+  outline-offset: $space-micro;
+}
+@media (max-width: 32rem) {
+  .toast {
+    right: $space-2;
+    bottom: max($space-2, env(safe-area-inset-bottom));
+    left: $space-2;
+    max-width: none;
+    flex-wrap: wrap;
+  }
+  .toast p {
+    flex: 1 1 calc(100% - 5rem);
+  }
+  .toast a {
+    margin-left: $space-7;
+  }
+}

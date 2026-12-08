@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blinkbox-shell-v3';
+const CACHE_NAME = 'blinkbox-shell-v4';
 const SHELL_URLS = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.svg', '/icon-512.svg'];
 
 self.addEventListener('install', (event) => {
