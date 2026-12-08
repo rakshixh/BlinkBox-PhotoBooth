@@ -10,6 +10,7 @@ export default function HorizontalPicker({
   onSelect,
   getSwatchClassName,
   renderSwatch,
+  renderBadge,
   previewLabel,
   className = '',
 }) {
@@ -38,6 +39,7 @@ export default function HorizontalPicker({
                 {previewLabel && <span className={styles.previewLabel}>{previewLabel}</span>}
               </span>
             )}
+            {renderBadge?.(item)}
             <span className={styles.name}>{item.name}</span>
             <span className={styles.note}>{item.note}</span>
             {selectedId === item.id && (

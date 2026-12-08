@@ -21,9 +21,24 @@ const formats = [
     detail: boothCopy.stripFormatHint,
     mobileDetail: boothCopy.stripFormatMobileHint,
   },
+  {
+    id: 'strip4',
+    title: boothCopy.strip4FormatLabel,
+    detail: boothCopy.strip4FormatHint,
+  },
+  {
+    id: 'mini',
+    title: boothCopy.miniFormatLabel,
+    detail: boothCopy.miniFormatHint,
+  },
+  {
+    id: 'story',
+    title: boothCopy.storyFormatLabel,
+    detail: boothCopy.storyFormatHint,
+  },
 ];
 
-export default function FormatPicker({ format, busy, onChange }) {
+export default function FormatPicker({ format, busy, onChange, storyFormat, onStoryFormatChange }) {
   return (
     <div className={styles.picker} role="group" aria-label={boothCopy.formatPickerLabel}>
       {formats.map((option) => (
@@ -51,6 +66,19 @@ export default function FormatPicker({ format, busy, onChange }) {
           </span>
         </button>
       ))}
+      {format === 'story' && (
+        <label className={styles.storyLayout}>
+          <span>{boothCopy.storyPrintLabel}</span>
+          <select
+            value={storyFormat}
+            disabled={busy}
+            onChange={(event) => onStoryFormatChange(event.target.value)}
+          >
+            <option value="polaroid">{boothCopy.storyPolaroidLabel}</option>
+            <option value="strip">{boothCopy.storyStripLabel}</option>
+          </select>
+        </label>
+      )}
     </div>
   );
 }

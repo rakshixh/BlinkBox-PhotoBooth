@@ -61,6 +61,12 @@
   gap: $space-3;
   margin-top: $space-control-gap;
 }
+.checkboxOptions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+}
 .dateToggle {
   display: inline-flex;
   min-height: $space-8;
@@ -133,6 +139,10 @@
 @include respond(small) {
   .optionRow {
     align-items: stretch;
+    flex-direction: column;
+  }
+  .checkboxOptions {
+    align-items: flex-start;
     flex-direction: column;
   }
 }
