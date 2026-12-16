@@ -9,6 +9,8 @@ import CaptureControls from '@/components/CaptureControls/CaptureControls';
 import FilterGallery from '@/components/FilterGallery/FilterGallery';
 import FormatPicker from '@/components/FormatPicker/FormatPicker';
 import DownloadToast from '@/components/DownloadToast/DownloadToast';
+import ExportActions from '@/components/ExportActions/ExportActions';
+import Icon from '@/components/Icon/Icon';
 import { usePhotoBoothSession } from '@/hooks/usePhotoBoothSession';
 import { useOfflineAppCache } from '@/hooks/useOfflineAppCache';
 import styles from './PhotoBooth.module.scss';
@@ -36,6 +38,8 @@ const captionFontFamilies = {
 
 export default function PhotoBooth() {
   const [format, setFormat] = useState('strip');
+  const [mobilePanel, setMobilePanel] = useState('capture');
+  const mobileEditorContentRef = useRef(null);
   const [storyFormat, setStoryFormat] = useState('polaroid');
   const [selectedFilter, setSelectedFilter] = useState(() => filters.find((look) => look.id === DEFAULT_LOOKS.strip) ?? filters[0]);
   const [selectedBackdrop, setSelectedBackdrop] = useState(backgrounds[0]);
@@ -87,6 +91,10 @@ export default function PhotoBooth() {
   } = session;
 
   useOfflineAppCache();
+
+  useEffect(() => {
+    if (mobileEditorContentRef.current) mobileEditorContentRef.current.scrollTop = 0;
+  }, [mobilePanel]);
 
   useEffect(() => {
     const nextId = formatLookDefault(format, storyFormat);
@@ -223,6 +231,17 @@ export default function PhotoBooth() {
     setSelectedFilter(choices[nextIndex]);
   };
 
+  const handleFormatChange = (nextFormat) => {
+    changeFormat(nextFormat);
+    setMobilePanel('capture');
+  };
+
+  const handleStoryFormatChange = (nextStoryFormat) => {
+    changeStoryFormat(nextStoryFormat);
+    setStoryFormat(nextStoryFormat);
+    setMobilePanel('capture');
+  };
+
   const downloadLabel = format === 'photo'
     ? boothCopy.downloadPhotoLabel
     : format === 'polaroid'
@@ -283,71 +302,112 @@ export default function PhotoBooth() {
             <FormatPicker
               format={format}
               busy={busy}
-              onChange={changeFormat}
+              onChange={handleFormatChange}
               storyFormat={storyFormat}
-              onStoryFormatChange={(nextStoryFormat) => {
-                changeStoryFormat(nextStoryFormat);
-                setStoryFormat(nextStoryFormat);
-              }}
+              onStoryFormatChange={handleStoryFormatChange}
             />
-            <div className={styles.sourceEditor}>
-              <CaptureControls
-                mode={mode}
-                setMode={changeMode}
-                format={format}
-                storyFormat={storyFormat}
-                videoRef={videoRef}
-                cameraReady={cameraReady}
-                busy={busy}
-                countdown={countdown}
-                countdownDuration={countdownDuration}
-                setCountdownDuration={setCountdownDuration}
-                onUpload={handleUpload}
-                onDropFiles={handleDropFiles}
-                uploadError={uploadError}
-                onStartCapture={startCapture}
-                onDownload={handleSave}
-                onShare={handleShare}
-                downloadLabel={downloadLabel}
-                canDownload={images.filter(Boolean).length === requiredPhotoCount}
-                cameraError={cameraError}
-                cameraCount={cameraCount}
-                mirrorCamera={mirrorCamera}
-                setMirrorCamera={setMirrorCamera}
-                switchCamera={switchCamera}
-                flashActive={flashActive}
-                soundEnabled={soundEnabled}
-                setShutterSound={setShutterSound}
-                filter={resolvedLook}
-                lookIntensity={lookIntensity}
-              />
-              {exportError && <p className={styles.exportError} role="alert">{exportError}</p>}
+            <div className={styles.mobileEditorNav} role="tablist" aria-label={boothCopy.mobileEditorLabel}>
+              {[
+                { id: 'capture', label: boothCopy.mobilePhotoTabLabel, icon: 'camera' },
+                { id: 'look', label: boothCopy.mobileLooksTabLabel, icon: 'photo' },
+                { id: 'print', label: boothCopy.mobilePrintTabLabel, icon: 'polaroid' },
+              ].map((tab) => (
+                <button
+                  id={`mobile-tab-${tab.id}`}
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={mobilePanel === tab.id}
+                  aria-controls="mobileEditorPanel"
+                  disabled={tab.id === 'print' && format === 'photo'}
+                  className={mobilePanel === tab.id ? styles.mobileEditorTabActive : ''}
+                  onClick={() => setMobilePanel(tab.id)}
+                >
+                  <Icon name={tab.icon} size={17} />
+                  <span>{tab.label}</span>
+                </button>
+              ))}
             </div>
-            <div className={styles.liveEditor}>
-              <FilterGallery
-                selected={selectedFilter}
-                onSelect={setSelectedFilter}
-                source={images[activeIndex ?? 0]}
-                intensity={lookIntensity}
-                onIntensityChange={setLookIntensity}
-                onSurpriseMe={surpriseMe}
-              />
-              {format !== 'photo' && (
-                <BackdropPicker selected={selectedBackdrop} onSelect={setSelectedBackdrop} />
-              )}
-              {format !== 'photo' && (
-                <StripCustomization
-                  caption={caption}
-                  onCaptionChange={setCaption}
-                  includeDate={includeDate}
-                  onIncludeDateChange={setIncludeDate}
-                  captionStyle={selectedCaptionStyle}
-                  onCaptionStyleChange={setSelectedCaptionStyle}
-                  showMark={showMark}
-                  onShowMarkChange={setShowMark}
+            <div
+              id="mobileEditorPanel"
+              ref={mobileEditorContentRef}
+              className={styles.mobileEditorContent}
+              data-mobile-panel={mobilePanel}
+              role="tabpanel"
+              aria-labelledby={`mobile-tab-${mobilePanel}`}
+            >
+              <div className={styles.sourceEditor}>
+                <CaptureControls
+                  mode={mode}
+                  setMode={changeMode}
+                  format={format}
+                  storyFormat={storyFormat}
+                  videoRef={videoRef}
+                  cameraReady={cameraReady}
+                  busy={busy}
+                  countdown={countdown}
+                  countdownDuration={countdownDuration}
+                  setCountdownDuration={setCountdownDuration}
+                  onUpload={handleUpload}
+                  onDropFiles={handleDropFiles}
+                  uploadError={uploadError}
+                  onStartCapture={startCapture}
+                  onDownload={handleSave}
+                  onShare={handleShare}
+                  downloadLabel={downloadLabel}
+                  canDownload={images.filter(Boolean).length === requiredPhotoCount}
+                  cameraError={cameraError}
+                  cameraCount={cameraCount}
+                  mirrorCamera={mirrorCamera}
+                  setMirrorCamera={setMirrorCamera}
+                  switchCamera={switchCamera}
+                  flashActive={flashActive}
+                  soundEnabled={soundEnabled}
+                  setShutterSound={setShutterSound}
+                  filter={resolvedLook}
+                  lookIntensity={lookIntensity}
+                  isPanelActive={mobilePanel === 'capture'}
                 />
-              )}
+                {exportError && <p className={styles.exportError} role="alert">{exportError}</p>}
+              </div>
+              <div className={styles.liveEditor}>
+                <div className={styles.lookControls}>
+                  <FilterGallery
+                    selected={selectedFilter}
+                    onSelect={setSelectedFilter}
+                    source={images[activeIndex ?? 0]}
+                    intensity={lookIntensity}
+                    onIntensityChange={setLookIntensity}
+                    onSurpriseMe={surpriseMe}
+                  />
+                </div>
+                {format !== 'photo' && (
+                  <div className={styles.printControls}>
+                    <BackdropPicker selected={selectedBackdrop} onSelect={setSelectedBackdrop} />
+                    <StripCustomization
+                      caption={caption}
+                      onCaptionChange={setCaption}
+                      includeDate={includeDate}
+                      onIncludeDateChange={setIncludeDate}
+                      captionStyle={selectedCaptionStyle}
+                      onCaptionStyleChange={setSelectedCaptionStyle}
+                      showMark={showMark}
+                      onShowMarkChange={setShowMark}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
+          </div>
+          <div className={styles.mobileExportActions}>
+            <ExportActions
+              variant="mobile"
+              onDownload={handleSave}
+              onShare={handleShare}
+              downloadLabel={downloadLabel}
+              canDownload={images.filter(Boolean).length === requiredPhotoCount}
+              busy={busy}
+            />
           </div>
         </section>
 

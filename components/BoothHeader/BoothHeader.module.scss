@@ -58,3 +58,8 @@
     min-height: 4rem;
   }
 }
+@include respond(mobile-workspace) {
+  .githubButton {
+    min-height: 2.75rem;
+  }
+}
