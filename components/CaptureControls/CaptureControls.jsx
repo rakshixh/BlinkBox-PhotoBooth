@@ -3,6 +3,7 @@
 import styles from './CaptureControls.module.scss';
 import { boothCopy, getRequiredPhotoCount } from '@/data/data';
 import Icon from '@/components/Icon/Icon';
+import ExportActions from '@/components/ExportActions/ExportActions';
 import { useEffect, useRef, useState } from 'react';
 import { renderLiveLook } from '@/lib/booth/looks/renderLook';
 
@@ -35,6 +36,7 @@ export default function CaptureControls({
   setShutterSound,
   filter,
   lookIntensity = 1,
+  isPanelActive = true,
 }) {
   const liveCanvasRef = useRef(null);
   const [liveLookReady, setLiveLookReady] = useState(false);
@@ -42,7 +44,7 @@ export default function CaptureControls({
   const countLabel = photoCount === 1 ? 'one photo' : `${photoCount} photos`;
 
   useEffect(() => {
-    if (mode !== 'camera' || !cameraReady) {
+    if (mode !== 'camera' || !cameraReady || !isPanelActive) {
       setLiveLookReady(false);
       return undefined;
     }
@@ -86,7 +88,7 @@ export default function CaptureControls({
       active = false;
       window.cancelAnimationFrame(frameRequest);
     };
-  }, [cameraReady, filter, lookIntensity, mirrorCamera, mode, videoRef]);
+  }, [cameraReady, filter, isPanelActive, lookIntensity, mirrorCamera, mode, videoRef]);
 
   const handleDrop = (event) => {
     event.preventDefault();
@@ -211,22 +213,13 @@ export default function CaptureControls({
 
       {flashActive && <div className={styles.screenFlash} aria-hidden="true" />}
 
-      <div className={styles.lowerRow}>
-        <div className={styles.actionButtons}>
-          <button className={`${styles.download} ${styles.saveAction}`} type="button" disabled={!canDownload || busy} onClick={onDownload}>
-            <span className={styles.downloadIcon}><Icon name="download" /></span>
-            <span>{downloadLabel || boothCopy.downloadLabel}</span>
-          </button>
-          <button className={`${styles.download} ${styles.shareAction}`} type="button" disabled={!canDownload || busy} onClick={onShare}>
-            <span className={styles.downloadIcon}><Icon name="share" /></span>
-            <span>{boothCopy.shareLabel}</span>
-          </button>
-        </div>
-        <span className={styles.privacy}>
-          <span className={styles.privacyIcon} aria-hidden="true"><Icon name="lock" size={14} /></span>
-          <span>{boothCopy.privacyNote}</span>
-        </span>
-      </div>
+      <ExportActions
+        onDownload={onDownload}
+        onShare={onShare}
+        downloadLabel={downloadLabel}
+        canDownload={canDownload}
+        busy={busy}
+      />
     </section>
   );
 }

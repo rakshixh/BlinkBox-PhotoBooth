@@ -104,3 +104,62 @@
     display: inline;
   }
 }
+
+@include respond(mobile-workspace) {
+  .picker {
+    grid-area: format;
+    display: flex;
+    width: 100%;
+    gap: $space-2;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 0 $space-micro;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+  }
+  .picker::-webkit-scrollbar {
+    display: none;
+  }
+  .picker button {
+    min-width: $size-picker-option-small;
+    min-height: 3.125rem;
+    flex: 0 0 $size-picker-option-small;
+    flex-direction: row;
+    align-items: center;
+    gap: $space-2;
+    padding: $space-2;
+    scroll-snap-align: start;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .picker button:focus-visible,
+  .storyLayout select:focus-visible {
+    outline: $border-strong solid var(--rust);
+    outline-offset: (-$border-strong);
+  }
+  .mark {
+    width: $space-6;
+    height: $space-6;
+    flex-basis: $space-6;
+  }
+  .picker b {
+    font-size: var(--font-xs);
+    white-space: nowrap;
+  }
+  .picker small {
+    display: none;
+  }
+  .storyLayout {
+    min-width: 12rem;
+    min-height: 3.125rem;
+    flex: 0 0 auto;
+    padding: $space-1 $space-2;
+    font-size: var(--font-xs);
+  }
+  .storyLayout select {
+    min-height: 2.5rem;
+  }
+}

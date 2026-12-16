@@ -304,99 +304,64 @@
     inset 0 0 0 $space-tiny var(--rust),
     inset 0 0 0 $space-tight var(--white-soft);
 }
-.lowerRow {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  flex-direction: column;
-  gap: $space-2;
-  margin-top: $space-control-gap;
-}
-.actionButtons {
-  display: grid;
-  width: 100%;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: $space-2;
-}
-.privacy {
-  display: flex;
-  max-width: 100%;
-  min-width: 0;
-  align-items: flex-start;
-  gap: $space-small;
-  justify-content: center;
-  color: var(--text-label);
-  font: var(--font-md) var(--sans);
-  line-height: 1.4;
-}
-.privacyIcon {
-  display: inline-flex;
-  width: $space-large;
-  height: $space-large;
-  flex: 0 0 $space-large;
-  align-items: center;
-  justify-content: center;
-  margin-top: 0;
-  color: var(--status-green);
-}
-.download {
-  display: inline-flex;
-  width: 100%;
-  min-height: 2.6875rem;
-  align-items: center;
-  justify-content: center;
-  gap: $space-2;
-  padding: 0 $space-large;
-  border: $border-hairline solid var(--ink);
-  background: var(--ink);
-  color: var(--white-soft);
-  cursor: pointer;
-  font: 600 var(--font-body-sm) var(--sans);
-  letter-spacing: 0;
-  white-space: nowrap;
-  transition: all 0.2s;
-}
-.shareAction {
-  border-color: var(--rust);
-  background: var(--rust);
-}
-.download:hover:not(:disabled) {
-  color: var(--ink);
-  background: transparent;
-}
-.download:disabled {
-  border-color: var(--disabled-border);
-  background: var(--disabled-bg);
-  color: var(--disabled-text);
-  cursor: not-allowed;
-}
-.downloadIcon {
-  display: inline-flex;
-  width: $space-5;
-  height: $space-5;
-  flex: 0 0 $space-5;
-  align-items: center;
-  justify-content: center;
-}
-@include respond(small) {
-  .lowerRow {
-    align-items: stretch;
-    flex-direction: column;
+
+@include respond(mobile-workspace) {
+  .sourceTabs {
+    height: auto;
+    gap: $space-2;
+    margin-bottom: $space-2;
   }
-  .download {
-    width: 100%;
+  .sourceTabs button {
+    min-width: 0;
+    min-height: 2.75rem;
+    flex: 1 1 0;
+    justify-content: center;
+    gap: $space-1;
+    padding: $space-1;
+    font-size: var(--font-xs);
+    letter-spacing: $tracking-compact;
   }
-  .privacy {
-    max-width: 100%;
+  .sourceTabs button span {
+    width: $space-4;
+    height: $space-4;
+    flex-basis: $space-4;
   }
-}
-@include respond(mobile) {
-  .lowerRow {
-    position: sticky;
-    bottom: env(safe-area-inset-bottom, 0rem);
-    z-index: 5;
-    padding: $space-mid-small;
-    background: var(--paper);
-    box-shadow: 0 (-$space-1) $space-3 var(--shadow-card);
+  .uploadBox {
+    min-height: 7.5rem;
+    padding: $space-3;
+  }
+  .uploadIcon {
+    width: $space-7;
+    height: $space-7;
+    margin-bottom: $space-1;
+    font-size: var(--font-heading);
+  }
+  .uploadTitle {
+    font-size: var(--font-body);
+  }
+  .uploadHint {
+    max-width: 34rem;
+    margin-top: $space-1;
+    font-size: var(--font-xs);
+    line-height: 1.35;
+  }
+  .fileTypes {
+    margin-top: $space-2;
+    font-size: var(--font-2xs);
+  }
+  .uploadError {
+    margin-top: $space-1;
+    font-size: var(--font-xs);
+  }
+  .cameraBox {
+    padding: $space-2;
+  }
+  .cameraBox p {
+    margin: $space-2 0;
+    font-size: var(--font-body-sm);
+  }
+  .cameraOptions select,
+  .cameraOptionButton {
+    min-height: 2.75rem;
   }
 }

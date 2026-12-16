@@ -146,3 +146,14 @@
     flex-direction: column;
   }
 }
+@include respond(mobile-workspace) {
+  .captionField input {
+    min-height: 2.75rem;
+  }
+  .dateToggle {
+    min-height: 2.75rem;
+  }
+  .captionStyle button {
+    min-height: 2.75rem;
+  }
+}

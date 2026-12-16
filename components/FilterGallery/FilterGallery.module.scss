@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as *;
 @use '../../styles/variables' as *;
 
 .filterPicker {
@@ -81,4 +82,14 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+@include respond(mobile-workspace) {
+  .lookTab,
+  .surpriseButton {
+    min-height: 2.75rem;
+  }
+  .intensityControl input {
+    min-height: 2.75rem;
+    touch-action: pan-x;
+  }
 }

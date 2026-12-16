@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as *;
 @use '../../styles/variables' as *;
 
 .toast {
@@ -64,5 +65,15 @@
   }
   .toast a {
     margin-left: $space-7;
+  }
+}
+@include respond(mobile-workspace) {
+  .toast {
+    top: calc(env(safe-area-inset-top, 0rem) + 4.75rem + $space-2);
+    right: $space-2;
+    bottom: auto;
+    left: $space-2;
+    max-width: 34rem;
+    margin: 0 auto;
   }
 }
