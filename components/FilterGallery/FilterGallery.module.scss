@@ -6,63 +6,48 @@
   margin-bottom: $space-6;
   border-top: $border-hairline solid var(--line);
 }
-.lookToolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-2;
-  margin-bottom: $space-3;
-}
-.lookTabs {
-  display: inline-flex;
-  gap: $space-tiny;
-  padding: $space-tiny;
-  border: $border-hairline solid var(--line);
-  background: var(--cream);
-}
-.lookTab,
-.surpriseButton {
-  min-height: 2rem;
-  padding: 0 $space-2;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  font: 600 var(--font-xs) var(--sans);
-}
-.lookTab.active {
-  background: var(--ink);
-  color: var(--white-soft);
-}
-.surpriseButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: $space-1;
-  border: $border-hairline solid var(--border-soft);
-  color: var(--ink);
-  white-space: nowrap;
-}
-.surpriseButton:hover,
-.lookTab:hover:not(.active) {
-  background: var(--filter-active);
-}
 .thumbnail {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
-.trending {
-  position: absolute;
-  left: $space-small;
-  bottom: 3.25rem;
-  z-index: 1;
-  padding: $space-tiny $space-compact;
-  background: var(--paper);
-  color: var(--rust-dark);
-  font: 600 var(--font-2xs) var(--sans);
-  letter-spacing: 0.02em;
+.thumbnail[data-look='booth-sepia'] {
+  background: var(--artifact-sepia-light);
+}
+.thumbnail[data-look='aged-strip'] {
+  background: var(--artifact-aged-light);
+}
+.thumbnail[data-look='smoky-vignette'] {
+  background: var(--artifact-sepia-dark);
+}
+.thumbnail[data-look='clean-mono'] {
+  background: var(--artifact-mono-light);
+}
+.rerollButton {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: $space-1;
+  padding: 0 $space-2;
+  border: $border-hairline solid var(--border-soft);
+  background: var(--cream);
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 var(--font-xs) var(--sans);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.rerollButton:hover {
+  background: var(--filter-active);
+}
+.rerollButton:focus-visible {
+  outline: $border-strong solid var(--rust);
+  outline-offset: $space-micro;
+}
+.rerollButton svg {
+  display: block;
+  flex: 0 0 auto;
 }
 .intensityControl {
   display: grid;
@@ -84,12 +69,24 @@
   text-align: right;
 }
 @include respond(mobile-workspace) {
-  .lookTab,
-  .surpriseButton {
+  .filterPicker {
+    padding-top: $space-3;
+    margin-bottom: $space-2;
+  }
+  .rerollButton {
     min-height: 2.75rem;
   }
   .intensityControl input {
     min-height: 2.75rem;
     touch-action: pan-x;
+  }
+}
+@include respond(narrow) {
+  .rerollButton span {
+    display: none;
+  }
+  .rerollButton {
+    width: 2.75rem;
+    padding: 0;
   }
 }

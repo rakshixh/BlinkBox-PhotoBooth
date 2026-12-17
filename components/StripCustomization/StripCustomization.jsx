@@ -8,6 +8,8 @@ export default function StripCustomization({
   onCaptionChange,
   includeDate,
   onIncludeDateChange,
+  customDate,
+  onCustomDateChange,
   captionStyle,
   onCaptionStyleChange,
   showMark = true,
@@ -48,8 +50,19 @@ export default function StripCustomization({
       </div>
 
       <div className={styles.optionRow}>
-        <fieldset className={styles.captionStyle}>
-          <legend>{boothCopy.captionStyleHeading}</legend>
+        <h3 className={styles.captionHeading} id="caption-style-heading">
+          {boothCopy.captionStyleHeading}
+        </h3>
+        <label className={`${styles.dateToggle} ${styles.addDate}`}>
+          <input
+            type="checkbox"
+            checked={includeDate}
+            onChange={(event) => handleDateChange(event.target.checked)}
+          />
+          <span className={styles.checkmark} aria-hidden="true" />
+          <span>{boothCopy.includeDateLabel}</span>
+        </label>
+        <fieldset className={styles.captionStyle} aria-labelledby="caption-style-heading">
           <div>
             {captionStyles.map((option) => (
               <button
@@ -65,16 +78,17 @@ export default function StripCustomization({
             ))}
           </div>
         </fieldset>
-        <div className={styles.checkboxOptions}>
-          <label className={styles.dateToggle}>
-            <input
-              type="checkbox"
-              checked={includeDate}
-              onChange={(event) => handleDateChange(event.target.checked)}
-            />
-            <span className={styles.checkmark} aria-hidden="true" />
-            <span>{boothCopy.includeDateLabel}</span>
-          </label>
+        <div className={styles.dateExtras}>
+          {includeDate && (
+            <label className={styles.customDate}>
+              <span>{boothCopy.customDateLabel}</span>
+              <input
+                type="date"
+                value={customDate}
+                onChange={(event) => onCustomDateChange(event.target.value)}
+              />
+            </label>
+          )}
           <label className={styles.dateToggle}>
             <input
               type="checkbox"

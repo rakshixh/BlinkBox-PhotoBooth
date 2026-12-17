@@ -1,12 +1,6 @@
 import './globals.scss';
 import { boothCopy } from '@/data/data';
-import {
-  boothStampFont,
-  classicCaptionFont,
-  handwrittenFont,
-  typewriterFont,
-  vhsDisplayFont,
-} from '@/app/fonts';
+import { boothStampFont, classicCaptionFont, handwrittenFont, typewriterFont } from '@/app/fonts';
 
 export const metadata = {
   metadataBase: new URL('https://blinkbox-photobooth.vercel.app'),
@@ -21,7 +15,9 @@ export const metadata = {
     title: boothCopy.metadataTitle,
     description: boothCopy.metadataDescription,
     siteName: 'BlinkBox Photo Booth',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'BlinkBox Photo Booth keepsakes' }],
+    images: [
+      { url: '/opengraph-image', width: 1200, height: 630, alt: 'BlinkBox Photo Booth keepsakes' },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
@@ -42,7 +38,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${typewriterFont.variable} ${handwrittenFont.variable} ${classicCaptionFont.variable} ${boothStampFont.variable} ${vhsDisplayFont.variable}`}
+        className={`${typewriterFont.variable} ${handwrittenFont.variable} ${classicCaptionFont.variable} ${boothStampFont.variable}`}
       >
         {children}
       </body>

@@ -32,7 +32,6 @@
   margin: 0 auto;
   object-fit: contain;
   background: var(--paper-frame);
-  box-shadow: 0 $space-tiny 0 var(--paper-frame-shadow);
 }
 .frameHitArea {
   position: absolute;
@@ -202,6 +201,11 @@
 }
 
 .storyFrameOverlay {
+  position: absolute;
+  z-index: 2;
+  transform-origin: center;
+}
+.agedFrameOverlay {
   position: absolute;
   z-index: 2;
   transform-origin: center;

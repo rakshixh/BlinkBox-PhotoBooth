@@ -10,7 +10,8 @@
       @content;
     }
   } @else if $size == mobile-workspace {
-    @media (max-width: vars.$breakpoint-mobile), (max-width: vars.$breakpoint-mobile-workspace) and (pointer: coarse) {
+    @media (max-width: vars.$breakpoint-mobile),
+      (max-width: vars.$breakpoint-mobile-workspace) and (pointer: coarse) {
       @content;
     }
   } @else if $size == small {

@@ -77,14 +77,14 @@
   width: 0.58rem;
   height: 0.58rem;
   border-radius: 50%;
-  background: var(--scene-sun, var(--swatch-70-light));
+  background: var(--scene-sun, var(--artifact-sepia-light));
 }
 .photo::after {
   right: -0.08rem;
   bottom: -0.18rem;
   left: -0.08rem;
   height: 65%;
-  background: var(--scene-ground, var(--swatch-olive));
+  background: var(--scene-ground, var(--artifact-sepia-dark));
   clip-path: polygon(0 58%, 25% 15%, 43% 52%, 63% 4%, 100% 55%, 100% 100%, 0 100%);
 }
 .photo > span {
@@ -96,28 +96,20 @@
   font: var(--font-2xs) var(--mono);
   text-shadow: 0 $border-hairline 0 var(--shadow-text);
 }
-.golden {
-  --scene-sun: var(--swatch-70-light);
-  --scene-ground: var(--swatch-olive);
-  background: linear-gradient(145deg, var(--swatch-warm-light), var(--swatch-sepia-light));
+.sepia {
+  --scene-sun: var(--artifact-sepia-light);
+  --scene-ground: var(--artifact-sepia-dark);
+  background: linear-gradient(145deg, var(--artifact-sepia-light), var(--artifact-sepia-mid));
 }
-.night {
-  --scene-sun: var(--swatch-flash-light);
-  --scene-ground: var(--swatch-flash-dark);
-  background:
-    radial-gradient(circle at 24% 30%, var(--white-fade) 0 0.04rem, transparent 0.07rem),
-    radial-gradient(circle at 52% 20%, var(--film-s67-cool) 0 0.05rem, transparent 0.08rem),
-    linear-gradient(135deg, var(--swatch-flash-dark), var(--swatch-soft-dark));
+.aged {
+  --scene-sun: var(--artifact-aged-light);
+  --scene-ground: var(--artifact-aged-dark);
+  background: linear-gradient(145deg, var(--artifact-aged-light), var(--artifact-aged-mid));
 }
-.sunset {
-  --scene-sun: var(--swatch-sepia-light);
-  --scene-ground: var(--swatch-vintage-dark);
-  background: linear-gradient(
-    145deg,
-    var(--swatch-flash-light),
-    var(--swatch-70-light) 60%,
-    var(--swatch-70-mid)
-  );
+.mono {
+  --scene-sun: var(--artifact-mono-light);
+  --scene-ground: var(--artifact-mono-dark);
+  background: linear-gradient(145deg, var(--artifact-mono-light), var(--artifact-mono-mid));
 }
 .printFooter {
   display: flex;

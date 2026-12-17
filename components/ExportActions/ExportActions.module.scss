@@ -16,24 +16,13 @@
   gap: $space-2;
 }
 .privacy {
-  display: flex;
+  display: block;
   max-width: 100%;
   min-width: 0;
-  align-items: flex-start;
-  gap: $space-small;
-  justify-content: center;
   color: var(--text-label);
   font: var(--font-md) var(--sans);
   line-height: 1.4;
-}
-.privacyIcon {
-  display: inline-flex;
-  width: $space-large;
-  height: $space-large;
-  flex: 0 0 $space-large;
-  align-items: center;
-  justify-content: center;
-  color: var(--status-green);
+  text-align: center;
 }
 .button {
   display: inline-flex;
@@ -50,7 +39,9 @@
   font: 600 var(--font-body-sm) var(--sans);
   letter-spacing: 0;
   white-space: nowrap;
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
   -webkit-tap-highlight-color: transparent;
 }
 .share {
@@ -100,14 +91,8 @@
   font-size: var(--font-xs);
 }
 .mobile .privacy {
-  gap: $space-1;
   font-size: var(--font-xs);
   line-height: 1.25;
-}
-.mobile .privacyIcon {
-  width: $space-4;
-  height: $space-4;
-  flex-basis: $space-4;
 }
 @include respond(mobile-workspace) {
   .standard {

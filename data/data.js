@@ -1,6 +1,6 @@
-import { filters } from '@/lib/booth/looks';
+import { looks } from '@/lib/booth/looks';
 
-export { filters };
+export { looks };
 
 export const boothCopy = {
   brand: 'Blinkbox',
@@ -17,14 +17,13 @@ export const boothCopy = {
   downloadLabel: 'Download My Strip',
   emptyCaption: 'your moment lands here',
   filterHeading: 'Choose a filter',
-  filterSubheading: 'Soft flash, warm grain, main-character energy.',
   heroArtifactLabel: 'A three-frame blinkbox keepsake preview',
-  heroArtifactTopline: 'MINI PRINT',
-  heroArtifactCaption: 'KEEP THIS CLOSE',
+  heroArtifactTopline: 'BOOTH SEPIA',
+  heroArtifactCaption: 'A MOMENT IN MONOCHROME',
   heroArtifactFrames: [
-    { id: 'golden', count: '01' },
-    { id: 'night', count: '02' },
-    { id: 'sunset', count: '03' },
+    { id: 'sepia', count: '01' },
+    { id: 'aged', count: '02' },
+    { id: 'mono', count: '03' },
   ],
   footerNote: 'A little flash. A lot to remember.',
   stripLabel: 'YOUR PHOTO STRIP',
@@ -45,8 +44,10 @@ export const boothCopy = {
   cameraUnavailable: 'Camera access is not available in this browser.',
   cameraDenied: 'Camera access was blocked. Allow it in your browser settings and try again.',
   captureFailed: 'We couldn’t take the photos. Please check the camera and try again.',
-  heicUnsupportedLabel: 'This browser can’t open HEIC photos. Choose a JPEG, PNG, or WebP image instead.',
-  uploadDecodeError: 'This image could not be opened. Try exporting it as JPEG, PNG, or WebP and upload again.',
+  heicUnsupportedLabel:
+    'This browser can’t open HEIC photos. Choose a JPEG, PNG, or WebP image instead.',
+  uploadDecodeError:
+    'This image could not be opened. Try exporting it as JPEG, PNG, or WebP and upload again.',
   cameraBusyLabel: 'HOLD THAT SMILE…',
   privacyNote: 'Your photos are processed in your browser and never uploaded to BlinkBox.',
   fileTypes: 'JPG, PNG OR WEBP · CHOOSE 1 OR 3',
@@ -73,13 +74,14 @@ export const boothCopy = {
   boothSectionLabel: 'Make a blinkbox photo keepsake',
   metadataTitle: 'BlinkBox',
   metadataDescription:
-    'Turn a photo or a three-frame camera session into a vintage-inspired keepsake. Your photos stay on your device.',
+    'Turn a photo into a classic monochrome photobooth print. Choose from four carefully toned vintage looks, all processed privately in your browser.',
   filterPreviewLabel: 'BX',
   customizationHeading: 'Custom Caption',
   borderHeading: 'Photo edge',
   captionPlaceholder: 'Add a name, date, or little note…',
   captionHelper: 'Your caption will appear along the bottom of the print.',
-  includeDateLabel: "Add today's date",
+  includeDateLabel: 'Add a date',
+  customDateLabel: 'Date on print',
   captionStyleHeading: 'Caption Style',
   captionMaxLength: 32,
   captionMaxLengthWithoutDate: 48,
@@ -117,18 +119,17 @@ export const boothCopy = {
   cameraSingleHint: 'Get in the frame. We’ll take one photo for your print.',
   choosePhotoHint: 'Your filtered photo will appear here',
   activeBackgroundLabel: 'Background style',
-  filmPickerLabel: 'Film filters',
+  filmPickerLabel: 'Photobooth looks',
   outputFilenameTemplate: 'blinkbox-{layout}-{timestamp}-{unique}.{extension}',
   downloadPhotoLabel: 'Download filtered photo',
   downloadPolaroidLabel: 'Download my Polaroid',
   downloadStripLabel: 'Download my strip',
   downloadMiniLabel: 'Download my mini print',
   downloadStoryLabel: 'Download story',
-  lookHeroLabel: 'Hero',
-  lookMoreLabel: 'More',
   lookPickerLabel: 'Film look collections',
   lookIntensityLabel: 'Look intensity',
-  surpriseMeLabel: 'Surprise me',
+  rerollGrainLabel: 'Re-roll grain & dust',
+  rerollGrainHint: 'Create a fresh grain and dust pattern for the selected look',
   mobileEditorLabel: 'Photo editing tools',
   mobilePhotoTabLabel: 'Photo',
   mobileLooksTabLabel: 'Looks',
@@ -139,7 +140,8 @@ export const boothCopy = {
   mirrorCameraLabel: 'Mirror camera',
   switchCameraLabel: 'Switch camera',
   flashPreferenceLabel: 'Shutter sound',
-  flashUnsupportedLabel: 'This image format is not supported by your browser. Try JPEG, PNG, or WebP.',
+  flashUnsupportedLabel:
+    'This image format is not supported by your browser. Try JPEG, PNG, or WebP.',
   droppedFilesLabel: 'Drop photos into the photo booth',
   shareLabel: 'Share',
   saveLabel: 'Save',
@@ -193,6 +195,17 @@ export const backgrounds = [
     baseColor: [255, 253, 248],
     inkColor: [80, 74, 64],
     accentColor: [0, 0, 0, 0],
+  },
+  {
+    id: 'aged-paper',
+    name: 'Aged Paper',
+    note: 'Worn cream photobooth stock',
+    group: 'paper',
+    pattern: 'aged-paper',
+    patternSize: 'auto',
+    baseColor: [246, 243, 234],
+    inkColor: [74, 67, 56],
+    accentColor: [190, 160, 90, 0.14],
   },
   {
     id: 'paper-darkroom',
@@ -358,10 +371,34 @@ export const backgrounds = [
 ];
 
 export const captionStyles = [
-  { id: 'typewriter', name: 'Typewriter', fontToken: '--font-typewriter', fontStyle: 'normal', weight: 400 },
-  { id: 'handwritten', name: 'Handwritten', fontToken: '--font-caption-handwritten', fontStyle: 'normal', weight: 600 },
-  { id: 'classic-serif', name: 'Classic Serif', fontToken: '--font-caption-serif', fontStyle: 'italic', weight: 500 },
-  { id: 'booth-stamp', name: 'Booth Stamp', fontToken: '--font-caption-stamp', fontStyle: 'normal', weight: 700 },
+  {
+    id: 'typewriter',
+    name: 'Typewriter',
+    fontToken: '--font-typewriter',
+    fontStyle: 'normal',
+    weight: 400,
+  },
+  {
+    id: 'handwritten',
+    name: 'Handwritten',
+    fontToken: '--font-caption-handwritten',
+    fontStyle: 'normal',
+    weight: 600,
+  },
+  {
+    id: 'classic-serif',
+    name: 'Classic Serif',
+    fontToken: '--font-caption-serif',
+    fontStyle: 'italic',
+    weight: 500,
+  },
+  {
+    id: 'booth-stamp',
+    name: 'Booth Stamp',
+    fontToken: '--font-caption-stamp',
+    fontStyle: 'normal',
+    weight: 700,
+  },
 ];
 
 export function getRequiredPhotoCount(format, storyFormat = 'polaroid') {

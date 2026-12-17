@@ -237,7 +237,8 @@
     min-height: 0;
     overflow: hidden;
     overscroll-behavior: none;
-    padding: env(safe-area-inset-top, 0rem) max($space-3, env(safe-area-inset-right, 0rem)) env(safe-area-inset-bottom, 0rem) max($space-3, env(safe-area-inset-left, 0rem));
+    padding: env(safe-area-inset-top, 0rem) max($space-3, env(safe-area-inset-right, 0rem))
+      env(safe-area-inset-bottom, 0rem) max($space-3, env(safe-area-inset-left, 0rem));
   }
   .shell {
     display: grid;

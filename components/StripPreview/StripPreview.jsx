@@ -6,6 +6,7 @@ import { boothCopy } from '@/data/data';
 import { computeLayout } from '@/lib/booth/layout';
 import { composeKeepsake } from '@/lib/booth/compose';
 import { getImageSize } from '@/lib/booth/looks/renderLook';
+import { getLookPhotoRotation, getStoryRotation } from '@/lib/booth/looks/monochrome';
 import Icon from '@/components/Icon/Icon';
 import { getRequiredPhotoCount } from '@/data/data';
 
@@ -17,12 +18,6 @@ const formatTemplate = (format) => {
   return format === 'story' ? 'story' : 'strip';
 };
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-function getStoryRotation(seed) {
-  let state = (seed >>> 0) || 1;
-  state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-  return (state / 4294967296) * 8 - 4;
-}
-
 export default function StripPreview({
   images,
   format,
@@ -36,6 +31,7 @@ export default function StripPreview({
   background,
   caption,
   includeDate,
+  date,
   captionStyle,
   intensity = 1,
   crops = {},
@@ -57,26 +53,35 @@ export default function StripPreview({
 
   const templateId = formatTemplate(format);
   const effectivePrintFormat = format === 'story' ? storyFormat : format;
-  const stageLabel = format === 'photo'
-    ? boothCopy.photoLabel
-    : format === 'polaroid'
-      ? boothCopy.polaroidLabel
-      : format === 'mini'
-        ? boothCopy.miniFormatLabel.toUpperCase()
-        : format === 'story'
-          ? boothCopy.storyFormatLabel.toUpperCase()
-          : boothCopy.stripLabel;
-  const stageSequence = format === 'strip'
-    ? boothCopy.stripSequence
-    : format === 'strip4'
-      ? '01 — 04'
-      : format === 'story' && storyFormat === 'strip'
-        ? boothCopy.stripSequence
-      : '01 — 01';
+  const stageLabel =
+    format === 'photo'
+      ? boothCopy.photoLabel
+      : format === 'polaroid'
+        ? boothCopy.polaroidLabel
+        : format === 'mini'
+          ? boothCopy.miniFormatLabel.toUpperCase()
+          : format === 'story'
+            ? boothCopy.storyFormatLabel.toUpperCase()
+            : boothCopy.stripLabel;
+  const stageSequence =
+    format === 'strip'
+      ? boothCopy.stripSequence
+      : format === 'strip4'
+        ? '01 — 04'
+        : format === 'story' && storyFormat === 'strip'
+          ? boothCopy.stripSequence
+          : '01 — 01';
 
-  const previewText = format === 'photo'
-    ? images.length ? boothCopy.barePhotoHint : boothCopy.choosePhotoHint
-    : images.length ? boothCopy.frameSelectHint : format === 'polaroid' ? boothCopy.polaroidPreviewHint : boothCopy.stripPreviewHint;
+  const previewText =
+    format === 'photo'
+      ? images.length
+        ? boothCopy.barePhotoHint
+        : boothCopy.choosePhotoHint
+      : images.length
+        ? boothCopy.frameSelectHint
+        : format === 'polaroid'
+          ? boothCopy.polaroidPreviewHint
+          : boothCopy.stripPreviewHint;
 
   const makeLayout = useCallback(async () => {
     const sourceSize = images[0] ? await getImageSize(images[0]) : { width: 4, height: 3 };
@@ -121,6 +126,7 @@ export default function StripPreview({
           backdrop: background,
           caption,
           includeDate,
+          date,
           captionStyle,
           scale,
           crops,
@@ -143,7 +149,9 @@ export default function StripPreview({
         // Keep the previous composition on screen if a photo cannot be decoded.
       }
     };
-    timer = window.setTimeout(() => { void render(); }, 120);
+    timer = window.setTimeout(() => {
+      void render();
+    }, 120);
     return () => {
       active = false;
       window.clearTimeout(timer);
@@ -155,6 +163,7 @@ export default function StripPreview({
     crops,
     dateStampOverrides,
     displayWidth,
+    date,
     effectivePrintFormat,
     filter,
     images,
@@ -194,22 +203,32 @@ export default function StripPreview({
     const current = { x: event.clientX, y: event.clientY };
     const crop = crops[pointer.index] ?? { offsetX: 0, offsetY: 0, zoom: 1 };
     if (pinchRef.current && pointerMapRef.current.size > 1) {
-      const points = [...pointerMapRef.current.entries()].map(([id, point]) => id === event.pointerId ? current : point);
+      const points = [...pointerMapRef.current.entries()].map(([id, point]) =>
+        id === event.pointerId ? current : point,
+      );
       const [first, second] = points;
       const distance = Math.max(1, Math.hypot(first.x - second.x, first.y - second.y));
       const centerX = (first.x + second.x) / 2;
       const centerY = (first.y + second.y) / 2;
       const initial = pinchRef.current;
       onCropChange(initial.index, {
-        zoom: clamp(initial.zoom * distance / initial.distance, 1, 4),
-        offsetX: clamp(initial.offsetX + (centerX - initial.centerX) / pointer.element.clientWidth * 2, -1, 1),
-        offsetY: clamp(initial.offsetY + (centerY - initial.centerY) / pointer.element.clientHeight * 2, -1, 1),
+        zoom: clamp((initial.zoom * distance) / initial.distance, 1, 4),
+        offsetX: clamp(
+          initial.offsetX + ((centerX - initial.centerX) / pointer.element.clientWidth) * 2,
+          -1,
+          1,
+        ),
+        offsetY: clamp(
+          initial.offsetY + ((centerY - initial.centerY) / pointer.element.clientHeight) * 2,
+          -1,
+          1,
+        ),
       });
     } else {
       const width = Math.max(1, pointer.element.clientWidth);
       const height = Math.max(1, pointer.element.clientHeight);
-      const deltaX = (event.clientX - pointer.x) / width * 2;
-      const deltaY = (event.clientY - pointer.y) / height * 2;
+      const deltaX = ((event.clientX - pointer.x) / width) * 2;
+      const deltaY = ((event.clientY - pointer.y) / height) * 2;
       onCropChange(pointer.index, {
         ...crop,
         offsetX: clamp((crop.offsetX ?? 0) + deltaX, -1, 1),
@@ -262,7 +281,9 @@ export default function StripPreview({
     if (gesture.consumed) {
       suppressClickRef.current = gesture.startedOnFrame;
       onCycleLook?.(event.clientX < gesture.startX ? 1 : -1);
-      window.setTimeout(() => { suppressClickRef.current = false; }, 0);
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
     }
     swipeRef.current = null;
   };
@@ -313,19 +334,21 @@ export default function StripPreview({
     return overlayLayout.photos.map((rect, index) => ({ ...rect, index }));
   }, [format, overlayLayout]);
   const storyPrintRect = format === 'story' ? layout?.printRect : null;
-  const storyRotation = format === 'story' ? getStoryRotation(seed) : 0;
+  const storyRotation = format === 'story' ? getStoryRotation(filter?.id, background?.id) : 0;
   const frameCount = getRequiredPhotoCount(format, storyFormat);
+  const photoColumnRotation =
+    filter?.id === 'aged-strip' && overlayRects.length > 1 ? getLookPhotoRotation(filter) : 0;
 
-  const renderFrameHitArea = (rect, coordinateLayout) => (
+  const renderFrameHitArea = (rect, coordinateLayout, origin = null) => (
     <button
       key={rect.index}
       type="button"
       className={`${styles.frameHitArea} ${activeIndex === rect.index ? styles.activeFrame : ''}`}
       style={{
-        left: `${rect.x / coordinateLayout.width * 100}%`,
-        top: `${rect.y / coordinateLayout.height * 100}%`,
-        width: `${rect.width / coordinateLayout.width * 100}%`,
-        height: `${rect.height / coordinateLayout.height * 100}%`,
+        left: `${((rect.x - (origin?.x ?? 0)) / (origin?.width ?? coordinateLayout.width)) * 100}%`,
+        top: `${((rect.y - (origin?.y ?? 0)) / (origin?.height ?? coordinateLayout.height)) * 100}%`,
+        width: `${(rect.width / (origin?.width ?? coordinateLayout.width)) * 100}%`,
+        height: `${(rect.height / (origin?.height ?? coordinateLayout.height)) * 100}%`,
         touchAction: 'none',
       }}
       aria-label={`${boothCopy.selectPhotoLabel} ${rect.index + 1}`}
@@ -341,6 +364,38 @@ export default function StripPreview({
     />
   );
 
+  const renderAgedFrameGroup = (coordinateLayout) => {
+    const bounds = overlayRects.reduce(
+      (current, rect) => ({
+        left: Math.min(current.left, rect.x),
+        top: Math.min(current.top, rect.y),
+        right: Math.max(current.right, rect.x + rect.width),
+        bottom: Math.max(current.bottom, rect.y + rect.height),
+      }),
+      { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity },
+    );
+    const origin = {
+      x: bounds.left,
+      y: bounds.top,
+      width: bounds.right - bounds.left,
+      height: bounds.bottom - bounds.top,
+    };
+    return (
+      <div
+        className={styles.agedFrameOverlay}
+        style={{
+          left: `${(origin.x / coordinateLayout.width) * 100}%`,
+          top: `${(origin.y / coordinateLayout.height) * 100}%`,
+          width: `${(origin.width / coordinateLayout.width) * 100}%`,
+          height: `${(origin.height / coordinateLayout.height) * 100}%`,
+          transform: `rotate(${photoColumnRotation}deg)`,
+        }}
+      >
+        {overlayRects.map((rect) => renderFrameHitArea(rect, coordinateLayout, origin))}
+      </div>
+    );
+  };
+
   return (
     <div className={styles.previewArea} ref={stageRef}>
       <div className={styles.stageLabel}>
@@ -349,16 +404,22 @@ export default function StripPreview({
       </div>
       <div
         className={styles.canvasStage}
-        style={layout ? {
-          aspectRatio: `${layout.width} / ${layout.height}`,
-          width: `min(100%, calc(70vh * ${layout.width / layout.height}))`,
-        } : undefined}
+        style={
+          layout
+            ? {
+                aspectRatio: `${layout.width} / ${layout.height}`,
+                width: `min(100%, calc(70vh * ${layout.width / layout.height}))`,
+              }
+            : undefined
+        }
         onDragOver={(event) => event.preventDefault()}
         onDrop={handleStageDrop}
         onPointerDownCapture={handleSwipeStart}
         onPointerMoveCapture={handleSwipeMove}
         onPointerUpCapture={handleSwipeEnd}
-        onPointerCancelCapture={() => { swipeRef.current = null; }}
+        onPointerCancelCapture={() => {
+          swipeRef.current = null;
+        }}
       >
         <canvas
           ref={canvasRef}
@@ -370,26 +431,42 @@ export default function StripPreview({
           <div
             className={styles.storyFrameOverlay}
             style={{
-              left: `${storyPrintRect.x / layout.width * 100}%`,
-              top: `${storyPrintRect.y / layout.height * 100}%`,
-              width: `${storyPrintRect.width / layout.width * 100}%`,
-              height: `${storyPrintRect.height / layout.height * 100}%`,
+              left: `${(storyPrintRect.x / layout.width) * 100}%`,
+              top: `${(storyPrintRect.y / layout.height) * 100}%`,
+              width: `${(storyPrintRect.width / layout.width) * 100}%`,
+              height: `${(storyPrintRect.height / layout.height) * 100}%`,
               transform: `rotate(${storyRotation}deg)`,
             }}
           >
-            {overlayRects.map((rect) => renderFrameHitArea(rect, overlayLayout))}
+            {photoColumnRotation !== 0
+              ? renderAgedFrameGroup(overlayLayout)
+              : overlayRects.map((rect) => renderFrameHitArea(rect, overlayLayout))}
           </div>
-        ) : overlayRects.map((rect) => renderFrameHitArea(rect, layout))}
+        ) : photoColumnRotation !== 0 ? (
+          renderAgedFrameGroup(layout)
+        ) : (
+          overlayRects.map((rect) => renderFrameHitArea(rect, layout))
+        )}
       </div>
       {overlayRects.length > 1 && (
         <div className={styles.reorderControls} aria-label="Reorder photos">
           {overlayRects.map(({ index }) => (
             <span className={styles.reorderItem} key={index}>
               <span>{String(index + 1).padStart(2, '0')}</span>
-              <button type="button" disabled={index === 0} aria-label={`${boothCopy.frameMoveUpLabel} ${index + 1}`} onClick={() => onMoveImage?.(index, index - 1)}>
+              <button
+                type="button"
+                disabled={index === 0}
+                aria-label={`${boothCopy.frameMoveUpLabel} ${index + 1}`}
+                onClick={() => onMoveImage?.(index, index - 1)}
+              >
                 <Icon name="arrowUp" size={14} />
               </button>
-              <button type="button" disabled={index === overlayRects.length - 1} aria-label={`${boothCopy.frameMoveDownLabel} ${index + 1}`} onClick={() => onMoveImage?.(index, index + 1)}>
+              <button
+                type="button"
+                disabled={index === overlayRects.length - 1}
+                aria-label={`${boothCopy.frameMoveDownLabel} ${index + 1}`}
+                onClick={() => onMoveImage?.(index, index + 1)}
+              >
                 <Icon name="arrowDown" size={14} />
               </button>
             </span>
@@ -406,7 +483,11 @@ export default function StripPreview({
                 checked={dateStampOverrides[index] ?? Boolean(filter.dateStamp.enabledByDefault)}
                 onChange={(event) => onDateStampChange?.(index, event.target.checked)}
               />
-              <span>{frameCount === 1 ? boothCopy.photoLabel : `${boothCopy.frameLabelPrefix} ${String(index + 1).padStart(2, '0')}`}</span>
+              <span>
+                {frameCount === 1
+                  ? boothCopy.photoLabel
+                  : `${boothCopy.frameLabelPrefix} ${String(index + 1).padStart(2, '0')}`}
+              </span>
             </label>
           ))}
         </fieldset>
