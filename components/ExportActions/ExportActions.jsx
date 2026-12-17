@@ -38,9 +38,7 @@ export default function ExportActions({
           <span>{boothCopy.shareLabel}</span>
         </button>
       </div>
-      <span className={styles.privacy}>
-        {boothCopy.privacyNote}
-      </span>
+      <span className={styles.privacy}>{boothCopy.privacyNote}</span>
     </div>
   );
 }
