@@ -14,6 +14,9 @@
 .thumbnail[data-look='booth-sepia'] {
   background: var(--artifact-sepia-light);
 }
+.thumbnail[data-look='original'] {
+  background: var(--paper);
+}
 .thumbnail[data-look='aged-strip'] {
   background: var(--artifact-aged-light);
 }
