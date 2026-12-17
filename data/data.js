@@ -1,6 +1,6 @@
-import { filters } from '@/lib/booth/looks';
+import { looks } from '@/lib/booth/looks';
 
-export { filters };
+export { looks };
 
 export const boothCopy = {
   brand: 'Blinkbox',
@@ -17,14 +17,13 @@ export const boothCopy = {
   downloadLabel: 'Download My Strip',
   emptyCaption: 'your moment lands here',
   filterHeading: 'Choose a filter',
-  filterSubheading: 'Soft flash, warm grain, main-character energy.',
   heroArtifactLabel: 'A three-frame blinkbox keepsake preview',
-  heroArtifactTopline: 'MINI PRINT',
-  heroArtifactCaption: 'KEEP THIS CLOSE',
+  heroArtifactTopline: 'BOOTH SEPIA',
+  heroArtifactCaption: 'A MOMENT IN MONOCHROME',
   heroArtifactFrames: [
-    { id: 'golden', count: '01' },
-    { id: 'night', count: '02' },
-    { id: 'sunset', count: '03' },
+    { id: 'sepia', count: '01' },
+    { id: 'aged', count: '02' },
+    { id: 'mono', count: '03' },
   ],
   footerNote: 'A little flash. A lot to remember.',
   stripLabel: 'YOUR PHOTO STRIP',
@@ -73,7 +72,7 @@ export const boothCopy = {
   boothSectionLabel: 'Make a blinkbox photo keepsake',
   metadataTitle: 'BlinkBox',
   metadataDescription:
-    'Turn a photo or a three-frame camera session into a vintage-inspired keepsake. Your photos stay on your device.',
+    'Turn a photo into a classic monochrome photobooth print. Choose from four carefully toned vintage looks, all processed privately in your browser.',
   filterPreviewLabel: 'BX',
   customizationHeading: 'Custom Caption',
   borderHeading: 'Photo edge',
@@ -117,18 +116,16 @@ export const boothCopy = {
   cameraSingleHint: 'Get in the frame. We’ll take one photo for your print.',
   choosePhotoHint: 'Your filtered photo will appear here',
   activeBackgroundLabel: 'Background style',
-  filmPickerLabel: 'Film filters',
+  filmPickerLabel: 'Photobooth looks',
   outputFilenameTemplate: 'blinkbox-{layout}-{timestamp}-{unique}.{extension}',
   downloadPhotoLabel: 'Download filtered photo',
   downloadPolaroidLabel: 'Download my Polaroid',
   downloadStripLabel: 'Download my strip',
   downloadMiniLabel: 'Download my mini print',
   downloadStoryLabel: 'Download story',
-  lookHeroLabel: 'Hero',
-  lookMoreLabel: 'More',
   lookPickerLabel: 'Film look collections',
   lookIntensityLabel: 'Look intensity',
-  surpriseMeLabel: 'Surprise me',
+  rerollGrainLabel: 'Re-roll grain & dust',
   mobileEditorLabel: 'Photo editing tools',
   mobilePhotoTabLabel: 'Photo',
   mobileLooksTabLabel: 'Looks',
@@ -193,6 +190,17 @@ export const backgrounds = [
     baseColor: [255, 253, 248],
     inkColor: [80, 74, 64],
     accentColor: [0, 0, 0, 0],
+  },
+  {
+    id: 'aged-paper',
+    name: 'Aged Paper',
+    note: 'Worn cream photobooth stock',
+    group: 'paper',
+    pattern: 'aged-paper',
+    patternSize: 'auto',
+    baseColor: [246, 243, 234],
+    inkColor: [74, 67, 56],
+    accentColor: [190, 160, 90, 0.14],
   },
   {
     id: 'paper-darkroom',
