@@ -23,17 +23,18 @@ export default function FilterGallery({
         selectedId={selected.id}
         onSelect={onSelect}
         className={styles.filterPicker}
-        headingAction={(
+        headingAction={
           <button
             type="button"
             className={styles.rerollButton}
             onClick={onReroll}
-            aria-label={boothCopy.rerollGrainLabel}
+            aria-label={boothCopy.rerollGrainHint}
+            title={boothCopy.rerollGrainHint}
           >
             <Icon name="dice" size={15} />
             <span>{boothCopy.rerollGrainLabel}</span>
           </button>
-        )}
+        }
         renderSwatch={(look, className) => (
           <span className={className} aria-hidden="true">
             <LookThumbnail look={look} />

@@ -55,7 +55,8 @@ export default function CaptureControls({
     const draw = async (time) => {
       if (!active) return;
       frameRequest = window.requestAnimationFrame(draw);
-      if (drawing || time - lastDraw < 120 || !videoRef.current || videoRef.current.readyState < 2) return;
+      if (drawing || time - lastDraw < 120 || !videoRef.current || videoRef.current.readyState < 2)
+        return;
       drawing = true;
       lastDraw = time;
       let bitmap;
@@ -105,7 +106,9 @@ export default function CaptureControls({
           className={mode === 'upload' ? styles.activeTab : ''}
           onClick={() => setMode('upload')}
         >
-          <span><Icon name="upload" /></span>
+          <span>
+            <Icon name="upload" />
+          </span>
           {photoCount === 1 ? boothCopy.uploadTabLabel : `UPLOAD ${photoCount} PHOTOS`}
         </button>
         <button
@@ -115,7 +118,9 @@ export default function CaptureControls({
           className={mode === 'camera' ? styles.activeTab : ''}
           onClick={() => setMode('camera')}
         >
-          <span><Icon name="camera" /></span>
+          <span>
+            <Icon name="camera" />
+          </span>
           {photoCount === 1 ? boothCopy.cameraSinglePhotoLabel : `TAKE ${photoCount} PHOTOS`}
         </button>
       </div>
@@ -133,7 +138,9 @@ export default function CaptureControls({
             onChange={onUpload}
             aria-describedby="upload-help upload-formats"
           />
-          <span className={styles.uploadIcon}><Icon name="upload" size={23} /></span>
+          <span className={styles.uploadIcon}>
+            <Icon name="upload" size={23} />
+          </span>
           <span className={styles.uploadTitle}>
             {photoCount === 1 ? boothCopy.uploadSingleLabel : `Choose up to ${photoCount} photos`}
           </span>
@@ -145,7 +152,11 @@ export default function CaptureControls({
           <span className={styles.fileTypes} id="upload-formats">
             JPG, PNG OR WEBP · {countLabel.toUpperCase()} MAX · DROP HERE
           </span>
-          {uploadError && <span className={styles.uploadError} id="upload-error" role="alert">{uploadError}</span>}
+          {uploadError && (
+            <span className={styles.uploadError} id="upload-error" role="alert">
+              {uploadError}
+            </span>
+          )}
         </label>
       ) : (
         <div className={styles.cameraBox}>
@@ -163,12 +174,18 @@ export default function CaptureControls({
               className={styles.liveLookCanvas}
               aria-hidden={!liveLookReady}
               role={liveLookReady ? 'img' : undefined}
-              aria-label={liveLookReady ? `${boothCopy.cameraPreviewLabel} with ${filter?.name ?? 'Booth Sepia'}` : undefined}
+              aria-label={
+                liveLookReady
+                  ? `${boothCopy.cameraPreviewLabel} with ${filter?.name ?? 'Booth Sepia'}`
+                  : undefined
+              }
               style={{ opacity: liveLookReady ? 1 : 0 }}
             />
             {!cameraReady && (
               <div className={styles.cameraPlaceholder}>
-                <span><Icon name="camera" size={34} /></span>
+                <span>
+                  <Icon name="camera" size={34} />
+                </span>
                 <b>{boothCopy.cameraPreviewTitle}</b>
                 <small>{boothCopy.cameraPermissionHint}</small>
               </div>
@@ -178,35 +195,71 @@ export default function CaptureControls({
                 {countdown === 'pose' ? 'POSE!' : countdown}
               </div>
             )}
-            {cameraError && <div className={styles.cameraError} role="alert">{cameraError}</div>}
+            {cameraError && (
+              <div className={styles.cameraError} role="alert">
+                {cameraError}
+              </div>
+            )}
           </div>
           <div className={styles.cameraOptions}>
             <label>
               <span>Countdown</span>
-              <select value={countdownDuration} disabled={busy} onChange={(event) => setCountdownDuration(Number(event.target.value))}>
+              <select
+                value={countdownDuration}
+                disabled={busy}
+                onChange={(event) => setCountdownDuration(Number(event.target.value))}
+              >
                 <option value="3">3 seconds</option>
                 <option value="5">5 seconds</option>
                 <option value="10">10 seconds</option>
               </select>
             </label>
             <label className={styles.toggleOption}>
-              <input type="checkbox" checked={mirrorCamera} onChange={(event) => setMirrorCamera(event.target.checked)} />
+              <input
+                type="checkbox"
+                checked={mirrorCamera}
+                onChange={(event) => setMirrorCamera(event.target.checked)}
+              />
               <span>{boothCopy.mirrorCameraLabel}</span>
             </label>
             {cameraCount > 1 && (
-              <button type="button" className={styles.cameraOptionButton} onClick={switchCamera} disabled={busy}>
+              <button
+                type="button"
+                className={styles.cameraOptionButton}
+                onClick={switchCamera}
+                disabled={busy}
+              >
                 <Icon name="camera" size={16} /> {boothCopy.switchCameraLabel}
               </button>
             )}
             <label className={styles.toggleOption}>
-              <input type="checkbox" checked={soundEnabled} onChange={(event) => setShutterSound(event.target.checked)} />
+              <input
+                type="checkbox"
+                checked={soundEnabled}
+                onChange={(event) => setShutterSound(event.target.checked)}
+              />
               <span>{boothCopy.flashPreferenceLabel}</span>
             </label>
           </div>
-          <p>{photoCount === 1 ? boothCopy.cameraSingleHint : `We’ll take ${photoCount} photos in sequence. You can keep the frames if the session is interrupted.`}</p>
-          <button className={styles.captureButton} type="button" disabled={!cameraReady || busy} onClick={onStartCapture}>
+          <p>
+            {photoCount === 1
+              ? boothCopy.cameraSingleHint
+              : `We’ll take ${photoCount} photos in sequence. You can keep the frames if the session is interrupted.`}
+          </p>
+          <button
+            className={styles.captureButton}
+            type="button"
+            disabled={!cameraReady || busy}
+            onClick={onStartCapture}
+          >
             <span className={styles.shutter} />
-            {busy ? boothCopy.cameraBusyLabel : canDownload ? boothCopy.retakeLabel : photoCount === 1 ? boothCopy.captureSingleLabel : `Start ${photoCount}-photo session`}
+            {busy
+              ? boothCopy.cameraBusyLabel
+              : canDownload
+                ? boothCopy.retakeLabel
+                : photoCount === 1
+                  ? boothCopy.captureSingleLabel
+                  : `Start ${photoCount}-photo session`}
           </button>
         </div>
       )}

@@ -20,14 +20,14 @@ Turn the photos you love into printed-looking keepsakes in a few taps. Choose a 
 
 ## Make a keepsake
 
-| Format | Photos | Result |
-| --- | ---: | --- |
-| **Single photo** | 1 | A filtered JPEG with no added frame or background. |
-| **Polaroid** | 1 | An instant-print frame with a background, caption, and optional date. |
-| **3-photo strip** | 3 | A classic vertical strip with individually framed photos. |
-| **4-photo strip** | 4 | A longer strip for four moments. |
-| **Mini print** | 1 | A compact, portrait keepsake with a caption. |
-| **Story** | 1 or 3 | A share-sized composition featuring a Polaroid or 3-photo strip. |
+| Format            | Photos | Result                                                                |
+| ----------------- | -----: | --------------------------------------------------------------------- |
+| **Single photo**  |      1 | A filtered JPEG with no added frame or background.                    |
+| **Polaroid**      |      1 | An instant-print frame with a background, caption, and optional date. |
+| **3-photo strip** |      3 | A classic vertical strip with individually framed photos.             |
+| **4-photo strip** |      4 | A longer strip for four moments.                                      |
+| **Mini print**    |      1 | A compact, portrait keepsake with a caption.                          |
+| **Story**         | 1 or 3 | A share-sized composition featuring a Polaroid or 3-photo strip.      |
 
 Every format has a live preview. For multi-photo prints, drag within a frame to reposition its crop, pinch or scroll to zoom, tap a frame to replace its photo, and use the frame controls to change the order. You can upload photos or capture them with your camera.
 
@@ -85,13 +85,13 @@ npm run start
 
 ## Available scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the local development server. |
-| `npm run build` | Create the production build. |
-| `npm run start` | Serve the production build. |
-| `npm test` | Run the look-renderer checks with Node's built-in test runner. |
-| `npm run lint` | Run ESLint with the Next.js core web vitals rules. |
+| Command          | Description                                                      |
+| ---------------- | ---------------------------------------------------------------- |
+| `npm run dev`    | Start the local development server.                              |
+| `npm run build`  | Create the production build.                                     |
+| `npm run start`  | Serve the production build.                                      |
+| `npm test`       | Run the look-renderer checks with Node's built-in test runner.   |
+| `npm run lint`   | Run ESLint with the Next.js core web vitals rules.               |
 | `npm run format` | Format JavaScript, JSON, SCSS, and Markdown files with Prettier. |
 
 ## How it works
@@ -105,20 +105,15 @@ The four looks live in `lib/booth/looks.js`. `lib/booth/looks/monochrome.js` con
 Add a look object in `lib/booth/looks.js` with an `id`, `name`, short `note`, and `params`. The shared monochrome renderer reads its channel mix, levels, tone stops, diffusion, grain, vignette, and defect values; existing stages do not need a per-look implementation.
 
 ```js
-makeLook(
-  'your-look-id',
-  'Your Look',
-  'A short line about the mood.',
-  {
-    channelMix: [0.30, 0.59, 0.11],
-    blackPoint: 0.06,
-    whitePoint: 0.97,
-    contrast: 0.25,
-    gradientStops: ['#141311', '#85817a', '#f3eee5'],
-    grain: { amount: 0.1, size: 1.2 },
-    vignette: { amount: 0.12, midpoint: 0.62, feather: 0.65 },
-  },
-)
+makeLook('your-look-id', 'Your Look', 'A short line about the mood.', {
+  channelMix: [0.3, 0.59, 0.11],
+  blackPoint: 0.06,
+  whitePoint: 0.97,
+  contrast: 0.25,
+  gradientStops: ['#141311', '#85817a', '#f3eee5'],
+  grain: { amount: 0.1, size: 1.2 },
+  vignette: { amount: 0.12, midpoint: 0.62, feather: 0.65 },
+});
 ```
 
 The existing four-frame strip is supported. The optional two-column by three-row print layout remains a future TODO.

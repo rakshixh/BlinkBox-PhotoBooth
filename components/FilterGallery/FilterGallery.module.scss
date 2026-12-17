@@ -10,22 +10,18 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  background: var(--paper-photo);
 }
-.coverLabel {
-  position: absolute;
-  bottom: $space-1;
-  left: $space-1;
-  max-width: calc(100% - #{$space-2});
-  overflow: hidden;
-  padding: $space-micro $space-1;
-  background: var(--overlay-scrim);
-  color: var(--white-soft);
-  font: var(--font-2xs) var(--mono);
-  letter-spacing: $tracking-label;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.thumbnail[data-look='booth-sepia'] {
+  background: var(--artifact-sepia-light);
+}
+.thumbnail[data-look='aged-strip'] {
+  background: var(--artifact-aged-light);
+}
+.thumbnail[data-look='smoky-vignette'] {
+  background: var(--artifact-sepia-dark);
+}
+.thumbnail[data-look='clean-mono'] {
+  background: var(--artifact-mono-light);
 }
 .rerollButton {
   display: inline-flex;

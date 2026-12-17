@@ -44,8 +44,10 @@ export const boothCopy = {
   cameraUnavailable: 'Camera access is not available in this browser.',
   cameraDenied: 'Camera access was blocked. Allow it in your browser settings and try again.',
   captureFailed: 'We couldn’t take the photos. Please check the camera and try again.',
-  heicUnsupportedLabel: 'This browser can’t open HEIC photos. Choose a JPEG, PNG, or WebP image instead.',
-  uploadDecodeError: 'This image could not be opened. Try exporting it as JPEG, PNG, or WebP and upload again.',
+  heicUnsupportedLabel:
+    'This browser can’t open HEIC photos. Choose a JPEG, PNG, or WebP image instead.',
+  uploadDecodeError:
+    'This image could not be opened. Try exporting it as JPEG, PNG, or WebP and upload again.',
   cameraBusyLabel: 'HOLD THAT SMILE…',
   privacyNote: 'Your photos are processed in your browser and never uploaded to BlinkBox.',
   fileTypes: 'JPG, PNG OR WEBP · CHOOSE 1 OR 3',
@@ -78,7 +80,8 @@ export const boothCopy = {
   borderHeading: 'Photo edge',
   captionPlaceholder: 'Add a name, date, or little note…',
   captionHelper: 'Your caption will appear along the bottom of the print.',
-  includeDateLabel: "Add today's date",
+  includeDateLabel: 'Add a date',
+  customDateLabel: 'Date on print',
   captionStyleHeading: 'Caption Style',
   captionMaxLength: 32,
   captionMaxLengthWithoutDate: 48,
@@ -126,6 +129,7 @@ export const boothCopy = {
   lookPickerLabel: 'Film look collections',
   lookIntensityLabel: 'Look intensity',
   rerollGrainLabel: 'Re-roll grain & dust',
+  rerollGrainHint: 'Create a fresh grain and dust pattern for the selected look',
   mobileEditorLabel: 'Photo editing tools',
   mobilePhotoTabLabel: 'Photo',
   mobileLooksTabLabel: 'Looks',
@@ -136,7 +140,8 @@ export const boothCopy = {
   mirrorCameraLabel: 'Mirror camera',
   switchCameraLabel: 'Switch camera',
   flashPreferenceLabel: 'Shutter sound',
-  flashUnsupportedLabel: 'This image format is not supported by your browser. Try JPEG, PNG, or WebP.',
+  flashUnsupportedLabel:
+    'This image format is not supported by your browser. Try JPEG, PNG, or WebP.',
   droppedFilesLabel: 'Drop photos into the photo booth',
   shareLabel: 'Share',
   saveLabel: 'Save',
@@ -366,10 +371,34 @@ export const backgrounds = [
 ];
 
 export const captionStyles = [
-  { id: 'typewriter', name: 'Typewriter', fontToken: '--font-typewriter', fontStyle: 'normal', weight: 400 },
-  { id: 'handwritten', name: 'Handwritten', fontToken: '--font-caption-handwritten', fontStyle: 'normal', weight: 600 },
-  { id: 'classic-serif', name: 'Classic Serif', fontToken: '--font-caption-serif', fontStyle: 'italic', weight: 500 },
-  { id: 'booth-stamp', name: 'Booth Stamp', fontToken: '--font-caption-stamp', fontStyle: 'normal', weight: 700 },
+  {
+    id: 'typewriter',
+    name: 'Typewriter',
+    fontToken: '--font-typewriter',
+    fontStyle: 'normal',
+    weight: 400,
+  },
+  {
+    id: 'handwritten',
+    name: 'Handwritten',
+    fontToken: '--font-caption-handwritten',
+    fontStyle: 'normal',
+    weight: 600,
+  },
+  {
+    id: 'classic-serif',
+    name: 'Classic Serif',
+    fontToken: '--font-caption-serif',
+    fontStyle: 'italic',
+    weight: 500,
+  },
+  {
+    id: 'booth-stamp',
+    name: 'Booth Stamp',
+    fontToken: '--font-caption-stamp',
+    fontStyle: 'normal',
+    weight: 700,
+  },
 ];
 
 export function getRequiredPhotoCount(format, storyFormat = 'polaroid') {

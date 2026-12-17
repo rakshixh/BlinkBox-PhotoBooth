@@ -235,8 +235,13 @@
   animation: cameraFlash 0.12s ease-out forwards;
 }
 @keyframes cameraFlash {
-  0%, 45% { opacity: 0.95; }
-  100% { opacity: 0; }
+  0%,
+  45% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .countdown,

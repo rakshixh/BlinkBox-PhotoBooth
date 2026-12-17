@@ -17,9 +17,15 @@ export function useOfflineAppCache() {
           )
           .forEach((registration) => registration.unregister());
       });
-      caches.keys().then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith('blinkbox-shell-')).map((key) => caches.delete(key)),
-      ));
+      caches
+        .keys()
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((key) => key.startsWith('blinkbox-shell-'))
+              .map((key) => caches.delete(key)),
+          ),
+        );
       return undefined;
     }
 
@@ -33,7 +39,9 @@ export function useOfflineAppCache() {
 
     const prepareOfflineApp = async () => {
       try {
-        const registration = await navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' });
+        const registration = await navigator.serviceWorker.register('/service-worker.js', {
+          updateViaCache: 'none',
+        });
         await navigator.serviceWorker.ready;
         await registration.update();
 
@@ -48,15 +56,26 @@ export function useOfflineAppCache() {
         ]);
 
         if (disposed) return;
-        const assets = Array.from(new Set(
-          performance
-            .getEntriesByType('resource')
-            .map((entry) => {
-              try { return new URL(entry.name); } catch { return null; }
-            })
-            .filter((url) => url && url.origin === location.origin && url.pathname.startsWith('/_next/static/'))
-            .map((url) => url.href),
-        ));
+        const assets = Array.from(
+          new Set(
+            performance
+              .getEntriesByType('resource')
+              .map((entry) => {
+                try {
+                  return new URL(entry.name);
+                } catch {
+                  return null;
+                }
+              })
+              .filter(
+                (url) =>
+                  url &&
+                  url.origin === location.origin &&
+                  url.pathname.startsWith('/_next/static/'),
+              )
+              .map((url) => url.href),
+          ),
+        );
         const worker = registration.active ?? registration.waiting ?? registration.installing;
         worker?.postMessage({ type: 'CACHE_APP_ASSETS', assets });
       } catch {
@@ -67,7 +86,10 @@ export function useOfflineAppCache() {
     void prepareOfflineApp();
     const refreshWhenVisible = () => {
       if (document.visibilityState === 'visible') {
-        navigator.serviceWorker.getRegistration().then((registration) => registration?.update()).catch(() => {});
+        navigator.serviceWorker
+          .getRegistration()
+          .then((registration) => registration?.update())
+          .catch(() => {});
       }
     };
     document.addEventListener('visibilitychange', refreshWhenVisible);

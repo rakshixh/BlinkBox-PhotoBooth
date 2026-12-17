@@ -9,5 +9,7 @@ export default function BackdropSwatch({ background }) {
   useEffect(() => {
     if (canvasRef.current) drawBackdropSample(canvasRef.current, background);
   }, [background]);
-  return <canvas ref={canvasRef} width="176" height="112" className={styles.canvas} aria-hidden="true" />;
+  return (
+    <canvas ref={canvasRef} width="176" height="112" className={styles.canvas} aria-hidden="true" />
+  );
 }

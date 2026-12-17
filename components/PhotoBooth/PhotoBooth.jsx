@@ -17,11 +17,19 @@ import styles from './PhotoBooth.module.scss';
 import { backgrounds, boothCopy, captionStyles, looks } from '@/data/data';
 import { DEFAULT_LOOK_ID } from '@/lib/booth/looks';
 import { exportKeepsake } from '@/lib/booth/export';
-import { canShareKeepsake, createKeepsakeFile, saveKeepsake, shareKeepsake } from '@/lib/downloadCanvas';
+import { formatDateInputValue, getTodayDateInputValue } from '@/lib/formatPhotoDate';
+import {
+  canShareKeepsake,
+  createKeepsakeFile,
+  saveKeepsake,
+  shareKeepsake,
+} from '@/lib/downloadCanvas';
 import { boothStampFont, classicCaptionFont, handwrittenFont, typewriterFont } from '@/app/fonts';
 
 const BackdropPicker = dynamic(() => import('@/components/BackdropPicker/BackdropPicker'));
-const StripCustomization = dynamic(() => import('@/components/StripCustomization/StripCustomization'));
+const StripCustomization = dynamic(
+  () => import('@/components/StripCustomization/StripCustomization'),
+);
 
 const captionFontFamilies = {
   typewriter: typewriterFont.style.fontFamily,
@@ -35,10 +43,13 @@ export default function PhotoBooth() {
   const [mobilePanel, setMobilePanel] = useState('capture');
   const mobileEditorContentRef = useRef(null);
   const [storyFormat, setStoryFormat] = useState('polaroid');
-  const [selectedFilter, setSelectedFilter] = useState(() => looks.find((look) => look.id === DEFAULT_LOOK_ID) ?? looks[0]);
+  const [selectedFilter, setSelectedFilter] = useState(
+    () => looks.find((look) => look.id === DEFAULT_LOOK_ID) ?? looks[0],
+  );
   const [selectedBackdrop, setSelectedBackdrop] = useState(backgrounds[0]);
   const [caption, setCaption] = useState(boothCopy.defaultCaption);
   const [includeDate, setIncludeDate] = useState(true);
+  const [customDate, setCustomDate] = useState('');
   const [selectedCaptionStyle, setSelectedCaptionStyle] = useState(captionStyles[0]);
   const [lookIntensity, setLookIntensity] = useState(1);
   const [sessionSeed, setSessionSeed] = useState(1);
@@ -100,14 +111,14 @@ export default function PhotoBooth() {
   }, [selectedFilter.id]);
 
   useEffect(() => {
+    setCustomDate(getTodayDateInputValue());
+  }, []);
+
+  useEffect(() => {
     try {
       const savedLookId = window.localStorage.getItem('blinkbox-last-look');
       const savedLook = looks.find((look) => look.id === savedLookId);
-      if (savedLook) {
-        setSelectedFilter(savedLook);
-        const defaultBackdrop = backgrounds.find((item) => item.id === savedLook.defaultBackdropId);
-        if (defaultBackdrop) setSelectedBackdrop(defaultBackdrop);
-      }
+      if (savedLook) setSelectedFilter(savedLook);
     } catch {
       // Keep the format-specific default when storage is unavailable.
     }
@@ -121,27 +132,49 @@ export default function PhotoBooth() {
     }
   }, [selectedFilter]);
 
-  const resolvedCaptionStyle = useMemo(() => ({
-    ...selectedCaptionStyle,
-    fontFamily: captionFontFamilies[selectedCaptionStyle.id] ?? 'Georgia, serif',
-  }), [selectedCaptionStyle]);
+  const resolvedCaptionStyle = useMemo(
+    () => ({
+      ...selectedCaptionStyle,
+      fontFamily: captionFontFamilies[selectedCaptionStyle.id] ?? 'Georgia, serif',
+    }),
+    [selectedCaptionStyle],
+  );
 
-  const exportOptions = useMemo(() => ({
-    templateId: format === 'strip4' ? 'strip-4' : format,
-    images,
-    look: selectedFilter,
-    backdrop: selectedBackdrop,
-    caption,
-    includeDate,
-    captionStyle: resolvedCaptionStyle,
-    crops,
-    seed: sessionSeed,
-    intensity: lookIntensity,
-    mirror: false,
-    printFormat: storyFormat,
-    showMark,
-    dateStampOverrides,
-  }), [caption, crops, dateStampOverrides, format, images, includeDate, lookIntensity, resolvedCaptionStyle, selectedFilter, selectedBackdrop, sessionSeed, showMark, storyFormat]);
+  const exportOptions = useMemo(
+    () => ({
+      templateId: format === 'strip4' ? 'strip-4' : format,
+      images,
+      look: selectedFilter,
+      backdrop: selectedBackdrop,
+      caption,
+      includeDate,
+      date: formatDateInputValue(customDate),
+      captionStyle: resolvedCaptionStyle,
+      crops,
+      seed: sessionSeed,
+      intensity: lookIntensity,
+      mirror: false,
+      printFormat: storyFormat,
+      showMark,
+      dateStampOverrides,
+    }),
+    [
+      caption,
+      customDate,
+      crops,
+      dateStampOverrides,
+      format,
+      images,
+      includeDate,
+      lookIntensity,
+      resolvedCaptionStyle,
+      selectedFilter,
+      selectedBackdrop,
+      sessionSeed,
+      showMark,
+      storyFormat,
+    ],
+  );
 
   const getExportFile = async () => {
     const signature = JSON.stringify({
@@ -151,6 +184,7 @@ export default function PhotoBooth() {
       backdrop: selectedBackdrop.id,
       caption,
       includeDate,
+      customDate,
       captionStyle: selectedCaptionStyle.id,
       crops,
       dateStampOverrides,
@@ -190,12 +224,14 @@ export default function PhotoBooth() {
         if (!toastDismissed) setToastVisible(true);
       }
     } catch (error) {
-      if (error?.name !== 'AbortError') setExportError('Sharing was interrupted. Your photos remain on this device.');
+      if (error?.name !== 'AbortError')
+        setExportError('Sharing was interrupted. Your photos remain on this device.');
     }
   };
 
   const onCropChange = (index, crop) => setCrops((current) => ({ ...current, [index]: crop }));
-  const onDateStampChange = (index, enabled) => setDateStampOverrides((current) => ({ ...current, [index]: enabled }));
+  const onDateStampChange = (index, enabled) =>
+    setDateStampOverrides((current) => ({ ...current, [index]: enabled }));
   const handleMoveImage = (from, to) => {
     moveImage(from, to);
     const swapEntries = (current) => {
@@ -219,10 +255,7 @@ export default function PhotoBooth() {
   };
 
   const handleSelectLook = (look) => {
-    const changedLook = look.id !== selectedFilter.id;
     setSelectedFilter(look);
-    const defaultBackdrop = changedLook && backgrounds.find((item) => item.id === look.defaultBackdropId);
-    if (defaultBackdrop) setSelectedBackdrop(defaultBackdrop);
   };
 
   const handleFormatChange = (nextFormat) => {
@@ -236,17 +269,18 @@ export default function PhotoBooth() {
     setMobilePanel('capture');
   };
 
-  const downloadLabel = format === 'photo'
-    ? boothCopy.downloadPhotoLabel
-    : format === 'polaroid'
-      ? boothCopy.downloadPolaroidLabel
-      : format === 'mini'
-        ? boothCopy.downloadMiniLabel
-        : format === 'story'
-          ? boothCopy.downloadStoryLabel
-          : format === 'strip4'
-            ? 'Download my 4-photo strip'
-            : boothCopy.downloadStripLabel;
+  const downloadLabel =
+    format === 'photo'
+      ? boothCopy.downloadPhotoLabel
+      : format === 'polaroid'
+        ? boothCopy.downloadPolaroidLabel
+        : format === 'mini'
+          ? boothCopy.downloadMiniLabel
+          : format === 'story'
+            ? boothCopy.downloadStoryLabel
+            : format === 'strip4'
+              ? 'Download my 4-photo strip'
+              : boothCopy.downloadStripLabel;
 
   return (
     <main className={styles.page} id="top">
@@ -254,10 +288,17 @@ export default function PhotoBooth() {
         <BoothHeader />
         <section className={styles.intro}>
           <div className={styles.introCopy}>
-            <span className={styles.eyebrow}><i />{boothCopy.eyebrow}</span>
-            <div className={styles.artifactSlot}><BoothArtifact /></div>
+            <span className={styles.eyebrow}>
+              <i />
+              {boothCopy.eyebrow}
+            </span>
+            <div className={styles.artifactSlot}>
+              <BoothArtifact />
+            </div>
             <h1>
-              {boothCopy.title.split('\n').map((line) => <span key={line}>{line}</span>)}
+              {boothCopy.title.split('\n').map((line) => (
+                <span key={line}>{line}</span>
+              ))}
             </h1>
             <p>{boothCopy.intro}</p>
           </div>
@@ -276,6 +317,7 @@ export default function PhotoBooth() {
               background={selectedBackdrop}
               caption={caption}
               includeDate={includeDate}
+              date={formatDateInputValue(customDate)}
               captionStyle={resolvedCaptionStyle}
               intensity={lookIntensity}
               crops={crops}
@@ -300,7 +342,11 @@ export default function PhotoBooth() {
               storyFormat={storyFormat}
               onStoryFormatChange={handleStoryFormatChange}
             />
-            <div className={styles.mobileEditorNav} role="tablist" aria-label={boothCopy.mobileEditorLabel}>
+            <div
+              className={styles.mobileEditorNav}
+              role="tablist"
+              aria-label={boothCopy.mobileEditorLabel}
+            >
               {[
                 { id: 'capture', label: boothCopy.mobilePhotoTabLabel, icon: 'camera' },
                 { id: 'look', label: boothCopy.mobileLooksTabLabel, icon: 'photo' },
@@ -362,7 +408,11 @@ export default function PhotoBooth() {
                   lookIntensity={lookIntensity}
                   isPanelActive={mobilePanel === 'capture'}
                 />
-                {exportError && <p className={styles.exportError} role="alert">{exportError}</p>}
+                {exportError && (
+                  <p className={styles.exportError} role="alert">
+                    {exportError}
+                  </p>
+                )}
               </div>
               <div className={styles.liveEditor}>
                 <div className={styles.lookControls}>
@@ -382,6 +432,8 @@ export default function PhotoBooth() {
                       onCaptionChange={setCaption}
                       includeDate={includeDate}
                       onIncludeDateChange={setIncludeDate}
+                      customDate={customDate}
+                      onCustomDateChange={setCustomDate}
                       captionStyle={selectedCaptionStyle}
                       onCaptionStyleChange={setSelectedCaptionStyle}
                       showMark={showMark}
