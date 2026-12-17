@@ -17,13 +17,6 @@
   font: var(--font-sm) var(--mono);
   letter-spacing: $tracking-preview;
 }
-.previewNotice {
-  width: min(100%, $size-preview);
-  margin: 0 0 $space-2;
-  color: var(--rust-dark);
-  font: var(--font-xs) var(--sans);
-  text-align: center;
-}
 .canvasStage {
   position: relative;
   width: min(100%, $size-preview);

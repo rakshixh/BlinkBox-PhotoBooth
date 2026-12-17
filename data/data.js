@@ -118,8 +118,6 @@ export const boothCopy = {
   captureSingleLabel: 'Take a photo',
   cameraSingleHint: 'Get in the frame. We’ll take one photo for your print.',
   choosePhotoHint: 'Your filtered photo will appear here',
-  lookPreviewFallback: 'Showing the original photo because this look could not be applied.',
-  previewRenderError: 'The photo preview could not be rendered. Try selecting the image again.',
   activeBackgroundLabel: 'Background style',
   filmPickerLabel: 'Photobooth looks',
   outputFilenameTemplate: 'blinkbox-{layout}-{timestamp}-{unique}.{extension}',
