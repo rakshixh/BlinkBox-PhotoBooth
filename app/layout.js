@@ -5,7 +5,6 @@ import {
   classicCaptionFont,
   handwrittenFont,
   typewriterFont,
-  vhsDisplayFont,
 } from '@/app/fonts';
 
 export const metadata = {
@@ -42,7 +41,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${typewriterFont.variable} ${handwrittenFont.variable} ${classicCaptionFont.variable} ${boothStampFont.variable} ${vhsDisplayFont.variable}`}
+        className={`${typewriterFont.variable} ${handwrittenFont.variable} ${classicCaptionFont.variable} ${boothStampFont.variable}`}
       >
         {children}
       </body>

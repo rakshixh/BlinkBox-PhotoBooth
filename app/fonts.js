@@ -1,4 +1,4 @@
-import { Caveat, Cormorant_Garamond, Roboto_Mono, Special_Elite, VT323 } from 'next/font/google';
+import { Caveat, Cormorant_Garamond, Roboto_Mono, Special_Elite } from 'next/font/google';
 
 export const typewriterFont = Special_Elite({
   weight: '400',
@@ -27,11 +27,4 @@ export const boothStampFont = Roboto_Mono({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-caption-stamp',
-});
-
-export const vhsDisplayFont = VT323({
-  weight: '400',
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-vhs-display',
 });
