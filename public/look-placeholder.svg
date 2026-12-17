@@ -1,17 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 128" fill="none">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#d5aa88" />
-      <stop offset="1" stop-color="#879184" />
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#c9c5bc" />
+      <stop offset="1" stop-color="#8d8a83" />
     </linearGradient>
-    <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#8d6951" />
-      <stop offset="1" stop-color="#514e42" />
+    <linearGradient id="sweater" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#686762" />
+      <stop offset="1" stop-color="#373733" />
     </linearGradient>
+    <radialGradient id="light" cx="0" cy="0" r="1" gradientTransform="matrix(74 80 -84 78 103 38)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".42" />
+      <stop offset="1" stop-color="#272622" stop-opacity=".2" />
+    </radialGradient>
   </defs>
-  <rect width="240" height="150" fill="url(#sky)" />
-  <circle cx="178" cy="42" r="22" fill="#f5dfb8" fill-opacity=".8" />
-  <path d="M0 108 54 57l37 39 34-31 70 72H0Z" fill="#817866" fill-opacity=".78" />
-  <path d="m0 122 65-42 42 34 38-26 95 50H0Z" fill="url(#land)" />
-  <path d="M0 132c42-14 79-11 116 2 42 14 83 12 124-3v19H0Z" fill="#454b40" fill-opacity=".75" />
+  <path fill="url(#curtain)" d="M0 0h200v128H0z" />
+  <path stroke="#f2efe8" stroke-opacity=".24" stroke-width="7" d="M29 0v128m28-128v128m93-128v128m25-128v128" />
+  <path fill="#272622" d="M44 128c3-19 13-31 30-38l17-8h23l18 8c17 7 26 19 29 38H44Z" />
+  <path fill="url(#sweater)" d="M55 128c4-20 12-29 28-36l17-7 18 7c16 7 25 16 29 36H55Z" />
+  <path fill="#c2beb5" d="m88 79 12 9 12-9 8 4-12 17H91L80 83l8-4Z" />
+  <path fill="#b9b4aa" d="M70 47c0-25 12-39 31-39 21 0 33 15 33 39 0 22-13 37-32 37-20 0-32-15-32-37Z" />
+  <path fill="#282723" d="M68 52c-5-32 8-48 31-48 26 0 42 18 38 50l-7-16c-2-6-7-11-14-12-15-2-29-1-39 10l-9 16Zm5-20c-1-16 12-25 27-25s28 11 29 28c-9-9-21-13-34-11-9 1-16 5-22 12v-4Z" />
+  <path stroke="#403f3a" stroke-linecap="round" stroke-width="2.2" d="M86 45c4-3 8-3 12 0m12 0c4-3 8-3 12 0" />
+  <ellipse cx="93" cy="51" fill="#2b2a27" rx="2.4" ry="3" />
+  <ellipse cx="116" cy="51" fill="#2b2a27" rx="2.4" ry="3" />
+  <path stroke="#827d74" stroke-linecap="round" stroke-width="1.6" d="m104 51-3 12 5 2m-9 10c5 3 11 3 16 0" />
+  <path fill="url(#light)" d="M0 0h200v128H0z" />
+  <path stroke="#f4f1e9" stroke-opacity=".65" d="M.5.5h199v127H.5z" />
 </svg>

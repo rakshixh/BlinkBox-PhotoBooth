@@ -163,7 +163,7 @@ export default function CaptureControls({
               className={styles.liveLookCanvas}
               aria-hidden={!liveLookReady}
               role={liveLookReady ? 'img' : undefined}
-              aria-label={liveLookReady ? `${boothCopy.cameraPreviewLabel} with ${filter?.name ?? 'Original'}` : undefined}
+              aria-label={liveLookReady ? `${boothCopy.cameraPreviewLabel} with ${filter?.name ?? 'Booth Sepia'}` : undefined}
               style={{ opacity: liveLookReady ? 1 : 0 }}
             />
             {!cameraReady && (

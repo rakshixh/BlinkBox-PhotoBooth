@@ -13,12 +13,16 @@ export default function HorizontalPicker({
   renderBadge,
   previewLabel,
   className = '',
+  headingAction,
 }) {
   return (
     <section className={`${styles.section} ${className}`} aria-label={ariaLabel}>
-      <div className={styles.headingRow}>
-        <h2>{title}</h2>
-        <span className={styles.count}>{count}</span>
+      <div className={`${styles.headingRow} ${headingAction ? styles.withAction : ''}`}>
+        <div className={styles.headingMeta}>
+          <h2>{title}</h2>
+          <span className={styles.count}>{count}</span>
+        </div>
+        {headingAction && <div className={styles.headingAction}>{headingAction}</div>}
       </div>
       <div className={styles.options}>
         {items.map((item) => (

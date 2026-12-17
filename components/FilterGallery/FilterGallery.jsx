@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import styles from './FilterGallery.module.scss';
-import { boothCopy, filters } from '@/data/data';
+import { boothCopy, looks } from '@/data/data';
 import HorizontalPicker from '@/components/HorizontalPicker/HorizontalPicker';
 import LookThumbnail from '@/components/FilterGallery/LookThumbnail';
 import Icon from '@/components/Icon/Icon';
@@ -13,57 +12,34 @@ export default function FilterGallery({
   source,
   intensity,
   onIntensityChange,
-  onSurpriseMe,
+  onReroll,
 }) {
-  const [activeTab, setActiveTab] = useState(selected.tier ?? 'hero');
-  const visibleLooks = useMemo(() => filters.filter((look) => look.tier === activeTab), [activeTab]);
-
-  useEffect(() => {
-    setActiveTab(selected.tier ?? 'hero');
-  }, [selected.id, selected.tier]);
-
   return (
     <>
-      <div className={styles.lookToolbar}>
-        <div className={styles.lookTabs} role="tablist" aria-label={boothCopy.lookPickerLabel}>
-          {[
-            ['hero', boothCopy.lookHeroLabel],
-            ['more', boothCopy.lookMoreLabel],
-          ].map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === id}
-              className={`${styles.lookTab} ${activeTab === id ? styles.active : ''}`}
-              onClick={() => setActiveTab(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <button type="button" className={styles.surpriseButton} onClick={onSurpriseMe}>
-          <Icon name="dice" size={15} />
-          {boothCopy.surpriseMeLabel}
-        </button>
-      </div>
-
       <HorizontalPicker
-        ariaLabel={boothCopy.filmPickerLabel}
+        ariaLabel={boothCopy.lookPickerLabel}
         title={boothCopy.filterHeading}
-        count={`${String(filters.length).padStart(2, '0')} ${boothCopy.filterCountSuffix}`}
-        items={visibleLooks}
+        count={`${String(looks.length).padStart(2, '0')} ${boothCopy.filterCountSuffix}`}
+        items={looks}
         selectedId={selected.id}
         onSelect={onSelect}
         className={styles.filterPicker}
+        headingAction={(
+          <button
+            type="button"
+            className={styles.rerollButton}
+            onClick={onReroll}
+            aria-label={boothCopy.rerollGrainLabel}
+          >
+            <Icon name="dice" size={15} />
+            <span>{boothCopy.rerollGrainLabel}</span>
+          </button>
+        )}
         renderSwatch={(look, className) => (
           <span className={className} aria-hidden="true">
             <LookThumbnail look={look} source={source} />
           </span>
         )}
-        renderBadge={(look) =>
-          look.trending ? <span className={styles.trending}>TRENDING</span> : null
-        }
       />
 
       <label className={styles.intensityControl}>

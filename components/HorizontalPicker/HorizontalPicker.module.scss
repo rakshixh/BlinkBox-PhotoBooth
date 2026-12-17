@@ -11,6 +11,18 @@
   gap: $space-body-small;
   margin-bottom: $space-heading-gap;
 }
+.headingMeta {
+  display: inline-flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: $space-body-small;
+}
+.headingRow.withAction {
+  justify-content: space-between;
+}
+.headingAction {
+  flex: 0 0 auto;
+}
 .headingRow h2 {
   margin: 0;
   color: var(--ink);

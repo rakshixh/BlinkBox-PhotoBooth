@@ -17,8 +17,8 @@ export default function LookThumbnail({ look, source }) {
         const output = await renderPhotoLook({
           source: source || '/look-placeholder.svg',
           look,
-          width: 176,
-          height: 112,
+          width: 200,
+          height: 128,
           designWidth: 1000,
           seed: 1,
         });
@@ -50,5 +50,5 @@ export default function LookThumbnail({ look, source }) {
     };
   }, [look, source]);
 
-  return <canvas ref={canvasRef} className={styles.thumbnail} width="176" height="112" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className={styles.thumbnail} width="200" height="128" aria-hidden="true" />;
 }

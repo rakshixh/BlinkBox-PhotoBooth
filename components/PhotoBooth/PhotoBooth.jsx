@@ -14,21 +14,15 @@ import Icon from '@/components/Icon/Icon';
 import { usePhotoBoothSession } from '@/hooks/usePhotoBoothSession';
 import { useOfflineAppCache } from '@/hooks/useOfflineAppCache';
 import styles from './PhotoBooth.module.scss';
-import { backgrounds, boothCopy, captionStyles, filters } from '@/data/data';
-import { DEFAULT_LOOKS } from '@/lib/booth/looks';
+import { backgrounds, boothCopy, captionStyles, looks } from '@/data/data';
+import { DEFAULT_LOOK_ID } from '@/lib/booth/looks';
 import { exportKeepsake } from '@/lib/booth/export';
 import { canShareKeepsake, createKeepsakeFile, saveKeepsake, shareKeepsake } from '@/lib/downloadCanvas';
-import { boothStampFont, classicCaptionFont, handwrittenFont, typewriterFont, vhsDisplayFont } from '@/app/fonts';
+import { boothStampFont, classicCaptionFont, handwrittenFont, typewriterFont } from '@/app/fonts';
 
 const BackdropPicker = dynamic(() => import('@/components/BackdropPicker/BackdropPicker'));
 const StripCustomization = dynamic(() => import('@/components/StripCustomization/StripCustomization'));
 
-const formatLookDefault = (format, storyFormat) => {
-  if (format === 'story') return storyFormat === 'strip' ? DEFAULT_LOOKS.strip : DEFAULT_LOOKS.polaroid;
-  if (format === 'polaroid' || format === 'mini') return DEFAULT_LOOKS.polaroid;
-  if (format === 'photo') return 'original';
-  return DEFAULT_LOOKS.strip;
-};
 const captionFontFamilies = {
   typewriter: typewriterFont.style.fontFamily,
   handwritten: handwrittenFont.style.fontFamily,
@@ -41,7 +35,7 @@ export default function PhotoBooth() {
   const [mobilePanel, setMobilePanel] = useState('capture');
   const mobileEditorContentRef = useRef(null);
   const [storyFormat, setStoryFormat] = useState('polaroid');
-  const [selectedFilter, setSelectedFilter] = useState(() => filters.find((look) => look.id === DEFAULT_LOOKS.strip) ?? filters[0]);
+  const [selectedFilter, setSelectedFilter] = useState(() => looks.find((look) => look.id === DEFAULT_LOOK_ID) ?? looks[0]);
   const [selectedBackdrop, setSelectedBackdrop] = useState(backgrounds[0]);
   const [caption, setCaption] = useState(boothCopy.defaultCaption);
   const [includeDate, setIncludeDate] = useState(true);
@@ -97,9 +91,6 @@ export default function PhotoBooth() {
   }, [mobilePanel]);
 
   useEffect(() => {
-    const nextId = formatLookDefault(format, storyFormat);
-    const nextLook = filters.find((look) => look.id === nextId);
-    if (nextLook) setSelectedFilter(nextLook);
     setCrops({});
     setDateStampOverrides({});
   }, [format, storyFormat]);
@@ -111,8 +102,12 @@ export default function PhotoBooth() {
   useEffect(() => {
     try {
       const savedLookId = window.localStorage.getItem('blinkbox-last-look');
-      const savedLook = filters.find((look) => look.id === savedLookId);
-      if (savedLook) setSelectedFilter(savedLook);
+      const savedLook = looks.find((look) => look.id === savedLookId);
+      if (savedLook) {
+        setSelectedFilter(savedLook);
+        const defaultBackdrop = backgrounds.find((item) => item.id === savedLook.defaultBackdropId);
+        if (defaultBackdrop) setSelectedBackdrop(defaultBackdrop);
+      }
     } catch {
       // Keep the format-specific default when storage is unavailable.
     }
@@ -131,14 +126,10 @@ export default function PhotoBooth() {
     fontFamily: captionFontFamilies[selectedCaptionStyle.id] ?? 'Georgia, serif',
   }), [selectedCaptionStyle]);
 
-  const resolvedLook = useMemo(() => selectedFilter.screenOverlay?.type === 'vhs'
-    ? { ...selectedFilter, screenOverlay: { ...selectedFilter.screenOverlay, fontFamily: vhsDisplayFont.style.fontFamily } }
-    : selectedFilter, [selectedFilter]);
-
   const exportOptions = useMemo(() => ({
     templateId: format === 'strip4' ? 'strip-4' : format,
     images,
-    look: resolvedLook,
+    look: selectedFilter,
     backdrop: selectedBackdrop,
     caption,
     includeDate,
@@ -150,7 +141,7 @@ export default function PhotoBooth() {
     printFormat: storyFormat,
     showMark,
     dateStampOverrides,
-  }), [caption, crops, dateStampOverrides, format, images, includeDate, lookIntensity, resolvedCaptionStyle, resolvedLook, selectedBackdrop, sessionSeed, showMark, storyFormat]);
+  }), [caption, crops, dateStampOverrides, format, images, includeDate, lookIntensity, resolvedCaptionStyle, selectedFilter, selectedBackdrop, sessionSeed, showMark, storyFormat]);
 
   const getExportFile = async () => {
     const signature = JSON.stringify({
@@ -215,20 +206,23 @@ export default function PhotoBooth() {
     setCrops(swapEntries);
     setDateStampOverrides(swapEntries);
   };
-  const surpriseMe = () => {
-    const choices = filters.filter((look) => look.tier === 'hero' && look.id !== selectedFilter.id);
-    if (choices.length) setSelectedFilter(choices[Math.floor(Math.random() * choices.length)]);
-    const otherBackgrounds = backgrounds.filter((item) => item.id !== selectedBackdrop.id);
-    if (otherBackgrounds.length) setSelectedBackdrop(otherBackgrounds[Math.floor(Math.random() * otherBackgrounds.length)]);
+  const rerollGrainDust = () => {
     setSessionSeed((seed) => seed + 1);
   };
 
   const cycleLook = (direction) => {
-    const choices = filters.filter((look) => look.tier === selectedFilter.tier);
+    const choices = looks;
     if (choices.length < 2) return;
     const currentIndex = choices.findIndex((look) => look.id === selectedFilter.id);
     const nextIndex = (currentIndex + direction + choices.length) % choices.length;
-    setSelectedFilter(choices[nextIndex]);
+    handleSelectLook(choices[nextIndex]);
+  };
+
+  const handleSelectLook = (look) => {
+    const changedLook = look.id !== selectedFilter.id;
+    setSelectedFilter(look);
+    const defaultBackdrop = changedLook && backgrounds.find((item) => item.id === look.defaultBackdropId);
+    if (defaultBackdrop) setSelectedBackdrop(defaultBackdrop);
   };
 
   const handleFormatChange = (nextFormat) => {
@@ -274,7 +268,7 @@ export default function PhotoBooth() {
             <StripPreview
               format={format}
               images={images}
-              filter={resolvedLook}
+              filter={selectedFilter}
               activeIndex={activeIndex}
               onSelectImage={setActiveIndex}
               onDropFiles={handleDropFiles}
@@ -364,7 +358,7 @@ export default function PhotoBooth() {
                   flashActive={flashActive}
                   soundEnabled={soundEnabled}
                   setShutterSound={setShutterSound}
-                  filter={resolvedLook}
+                  filter={selectedFilter}
                   lookIntensity={lookIntensity}
                   isPanelActive={mobilePanel === 'capture'}
                 />
@@ -374,11 +368,11 @@ export default function PhotoBooth() {
                 <div className={styles.lookControls}>
                   <FilterGallery
                     selected={selectedFilter}
-                    onSelect={setSelectedFilter}
-                    source={images[activeIndex ?? 0]}
+                    onSelect={handleSelectLook}
+                    source={images[0]}
                     intensity={lookIntensity}
                     onIntensityChange={setLookIntensity}
-                    onSurpriseMe={surpriseMe}
+                    onReroll={rerollGrainDust}
                   />
                 </div>
                 {format !== 'photo' && (
