@@ -13,6 +13,20 @@
   object-fit: cover;
   background: var(--paper-photo);
 }
+.coverLabel {
+  position: absolute;
+  bottom: $space-1;
+  left: $space-1;
+  max-width: calc(100% - #{$space-2});
+  overflow: hidden;
+  padding: $space-micro $space-1;
+  background: var(--overlay-scrim);
+  color: var(--white-soft);
+  font: var(--font-2xs) var(--mono);
+  letter-spacing: $tracking-label;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .rerollButton {
   display: inline-flex;
   min-height: 2.5rem;

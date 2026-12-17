@@ -9,7 +9,6 @@ import Icon from '@/components/Icon/Icon';
 export default function FilterGallery({
   selected,
   onSelect,
-  source,
   intensity,
   onIntensityChange,
   onReroll,
@@ -37,7 +36,7 @@ export default function FilterGallery({
         )}
         renderSwatch={(look, className) => (
           <span className={className} aria-hidden="true">
-            <LookThumbnail look={look} source={source} />
+            <LookThumbnail look={look} />
           </span>
         )}
       />

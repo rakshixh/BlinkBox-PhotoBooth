@@ -369,7 +369,6 @@ export default function PhotoBooth() {
                   <FilterGallery
                     selected={selectedFilter}
                     onSelect={handleSelectLook}
-                    source={images[0]}
                     intensity={lookIntensity}
                     onIntensityChange={setLookIntensity}
                     onReroll={rerollGrainDust}
