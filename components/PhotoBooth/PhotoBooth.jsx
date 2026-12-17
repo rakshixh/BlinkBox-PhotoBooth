@@ -114,24 +114,6 @@ export default function PhotoBooth() {
     setCustomDate(getTodayDateInputValue());
   }, []);
 
-  useEffect(() => {
-    try {
-      const savedLookId = window.localStorage.getItem('blinkbox-last-look');
-      const savedLook = looks.find((look) => look.id === savedLookId);
-      if (savedLook) setSelectedFilter(savedLook);
-    } catch {
-      // Keep the format-specific default when storage is unavailable.
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem('blinkbox-last-look', selectedFilter.id);
-    } catch {
-      // The current selection still works for this session.
-    }
-  }, [selectedFilter]);
-
   const resolvedCaptionStyle = useMemo(
     () => ({
       ...selectedCaptionStyle,
