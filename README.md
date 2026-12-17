@@ -33,33 +33,18 @@ Every format has a live preview. For multi-photo prints, drag within a frame to 
 
 ## Film looks
 
-The looks are data-driven and share the same rendering pipeline:
+BlinkBox includes four monochrome treatments inspired by classic photo booths. Each one maps luminance through its own subtle tone palette, with grain and print wear applied consistently in the live preview and JPEG export.
 
-**Featured**
+- **Booth Sepia** · Coin-operated, 1962.
+- **Aged Strip** · Found in a grandparent's drawer.
+- **Smoky Vignette** · Moody, soft, a little mysterious.
+- **Clean Mono** · Sharp black & white, zero fuss.
 
-- Disposable '98
-- Y2K Digicam
-- Tungsten 800
-- Instant 600
-- Booth 1962
-- Golden Hour 400
-- Slide '72
-- Dreamy Bloom
-
-**More looks**
-
-- VHS Home Video
-- Cross Process
-- Tintype 1860
-- Riso Zine
-- Cyanotype
-- Original
-
-Adjust look strength, use **Surprise me** to try a different treatment, and choose a background for framed prints. Disposable '98 and Y2K Digicam also offer per-photo date stamps.
+Choose a look, adjust its strength, or re-roll the grain and dust. Aged Strip selects the matching Aged Paper background automatically; you can change the background afterwards. The four visual references used while tuning the looks are kept in `docs/look-references/` and are not part of the app bundle.
 
 ## Highlights
 
-- Fourteen vintage-inspired looks and fourteen print backgrounds.
+- Four classic monochrome looks and fifteen print backgrounds.
 - Six keepsake formats, including one-photo, three-photo, and four-photo layouts.
 - Four caption styles, with an optional date and a choice to hide the BlinkBox mark.
 - JPEG export at high quality, with matching preview and output geometry.
@@ -105,6 +90,7 @@ npm run start
 | `npm run dev` | Start the local development server. |
 | `npm run build` | Create the production build. |
 | `npm run start` | Serve the production build. |
+| `npm test` | Run the look-renderer checks with Node's built-in test runner. |
 | `npm run lint` | Run ESLint with the Next.js core web vitals rules. |
 | `npm run format` | Format JavaScript, JSON, SCSS, and Markdown files with Prettier. |
 
@@ -112,28 +98,32 @@ npm run start
 
 `lib/booth/layout.js` defines the print geometry in design units. `lib/booth/compose.js` uses that geometry to draw the keepsake, while `components/StripPreview/StripPreview.jsx` paints the same composition into the live preview canvas. `lib/booth/export.js` creates the JPEG from the same composition code.
 
-Film looks live in `lib/booth/looks.js` as parameter objects. `lib/booth/looks/renderLook.js` coordinates browser rendering and worker requests, while the worker imports the standalone `renderCore.js` pipeline. That separation keeps the WebGL2 shader and Canvas2D pixel fallback worker-safe without a circular chunk dependency. Photo orientation, crop, look strength, seeded grain, and overlays flow through the same renderer. Export contexts use sRGB and JPEG quality `0.92`.
+The four looks live in `lib/booth/looks.js`. `lib/booth/looks/monochrome.js` contains the deterministic luminance, tone-map, diffusion, grain, vignette, and defect pipeline. Both the preview and export use it through `lib/booth/looks/renderLook.js`; larger photo renders run in a worker when the browser supports it, with a yielding Canvas2D fallback. Export contexts use sRGB and JPEG quality `0.92`.
 
 ### Add a film look
 
-Add a look object in `lib/booth/looks.js` with an `id`, `name`, short `note`, `tier`, and `params`. The shared renderer reads its exposure, color, curve, grain, vignette, and overlay values; existing stages do not need a per-look implementation.
+Add a look object in `lib/booth/looks.js` with an `id`, `name`, short `note`, and `params`. The shared monochrome renderer reads its channel mix, levels, tone stops, diffusion, grain, vignette, and defect values; existing stages do not need a per-look implementation.
 
 ```js
 makeLook(
   'your-look-id',
   'Your Look',
   'A short line about the mood.',
-  'hero',
   {
-    exposure: 0.05,
-    temperature: 0.06,
-    contrast: 1.08,
-    saturation: 1.05,
-    grain: { amount: 0.08, size: 1, chroma: 0.04 },
+    channelMix: [0.30, 0.59, 0.11],
+    blackPoint: 0.06,
+    whitePoint: 0.97,
+    contrast: 0.25,
+    gradientStops: ['#141311', '#85817a', '#f3eee5'],
+    grain: { amount: 0.1, size: 1.2 },
     vignette: { amount: 0.12, midpoint: 0.62, feather: 0.65 },
   },
 )
 ```
+
+The existing four-frame strip is supported. The optional two-column by three-row print layout remains a future TODO.
+
+The look engine checks tonal endpoints and monotonicity, monochrome output, and seeded repeatability. The app uses the same composition and renderer for its preview and JPEG export.
 
 ## Project structure
 
