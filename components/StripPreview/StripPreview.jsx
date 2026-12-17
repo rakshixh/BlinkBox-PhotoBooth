@@ -6,6 +6,7 @@ import { boothCopy } from '@/data/data';
 import { computeLayout } from '@/lib/booth/layout';
 import { composeKeepsake } from '@/lib/booth/compose';
 import { getImageSize } from '@/lib/booth/looks/renderLook';
+import { getLookPhotoRotation, getStoryRotation } from '@/lib/booth/looks/monochrome';
 import Icon from '@/components/Icon/Icon';
 import { getRequiredPhotoCount } from '@/data/data';
 
@@ -17,12 +18,6 @@ const formatTemplate = (format) => {
   return format === 'story' ? 'story' : 'strip';
 };
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-function getStoryRotation(seed) {
-  let state = (seed >>> 0) || 1;
-  state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-  return (state / 4294967296) * 8 - 4;
-}
-
 export default function StripPreview({
   images,
   format,
@@ -313,19 +308,22 @@ export default function StripPreview({
     return overlayLayout.photos.map((rect, index) => ({ ...rect, index }));
   }, [format, overlayLayout]);
   const storyPrintRect = format === 'story' ? layout?.printRect : null;
-  const storyRotation = format === 'story' ? getStoryRotation(seed) : 0;
+  const storyRotation = format === 'story' ? getStoryRotation(filter?.id, background?.id) : 0;
   const frameCount = getRequiredPhotoCount(format, storyFormat);
+  const photoColumnRotation = filter?.id === 'aged-strip' && overlayRects.length > 1
+    ? getLookPhotoRotation(filter)
+    : 0;
 
-  const renderFrameHitArea = (rect, coordinateLayout) => (
+  const renderFrameHitArea = (rect, coordinateLayout, origin = null) => (
     <button
       key={rect.index}
       type="button"
       className={`${styles.frameHitArea} ${activeIndex === rect.index ? styles.activeFrame : ''}`}
       style={{
-        left: `${rect.x / coordinateLayout.width * 100}%`,
-        top: `${rect.y / coordinateLayout.height * 100}%`,
-        width: `${rect.width / coordinateLayout.width * 100}%`,
-        height: `${rect.height / coordinateLayout.height * 100}%`,
+        left: `${(rect.x - (origin?.x ?? 0)) / (origin?.width ?? coordinateLayout.width) * 100}%`,
+        top: `${(rect.y - (origin?.y ?? 0)) / (origin?.height ?? coordinateLayout.height) * 100}%`,
+        width: `${rect.width / (origin?.width ?? coordinateLayout.width) * 100}%`,
+        height: `${rect.height / (origin?.height ?? coordinateLayout.height) * 100}%`,
         touchAction: 'none',
       }}
       aria-label={`${boothCopy.selectPhotoLabel} ${rect.index + 1}`}
@@ -340,6 +338,35 @@ export default function StripPreview({
       onWheel={(event) => handleWheel(event, rect.index)}
     />
   );
+
+  const renderAgedFrameGroup = (coordinateLayout) => {
+    const bounds = overlayRects.reduce((current, rect) => ({
+      left: Math.min(current.left, rect.x),
+      top: Math.min(current.top, rect.y),
+      right: Math.max(current.right, rect.x + rect.width),
+      bottom: Math.max(current.bottom, rect.y + rect.height),
+    }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
+    const origin = {
+      x: bounds.left,
+      y: bounds.top,
+      width: bounds.right - bounds.left,
+      height: bounds.bottom - bounds.top,
+    };
+    return (
+      <div
+        className={styles.agedFrameOverlay}
+        style={{
+          left: `${origin.x / coordinateLayout.width * 100}%`,
+          top: `${origin.y / coordinateLayout.height * 100}%`,
+          width: `${origin.width / coordinateLayout.width * 100}%`,
+          height: `${origin.height / coordinateLayout.height * 100}%`,
+          transform: `rotate(${photoColumnRotation}deg)`,
+        }}
+      >
+        {overlayRects.map((rect) => renderFrameHitArea(rect, coordinateLayout, origin))}
+      </div>
+    );
+  };
 
   return (
     <div className={styles.previewArea} ref={stageRef}>
@@ -377,9 +404,13 @@ export default function StripPreview({
               transform: `rotate(${storyRotation}deg)`,
             }}
           >
-            {overlayRects.map((rect) => renderFrameHitArea(rect, overlayLayout))}
+            {photoColumnRotation !== 0
+              ? renderAgedFrameGroup(overlayLayout)
+              : overlayRects.map((rect) => renderFrameHitArea(rect, overlayLayout))}
           </div>
-        ) : overlayRects.map((rect) => renderFrameHitArea(rect, layout))}
+        ) : photoColumnRotation !== 0
+          ? renderAgedFrameGroup(layout)
+          : overlayRects.map((rect) => renderFrameHitArea(rect, layout))}
       </div>
       {overlayRects.length > 1 && (
         <div className={styles.reorderControls} aria-label="Reorder photos">
