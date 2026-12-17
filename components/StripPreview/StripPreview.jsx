@@ -44,12 +44,14 @@ export default function StripPreview({
 }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
+  const renderQueueRef = useRef({ active: false, latest: null, running: false, version: 0 });
   const pointerMapRef = useRef(new Map());
   const pinchRef = useRef(null);
   const swipeRef = useRef(null);
   const suppressClickRef = useRef(false);
   const [layout, setLayout] = useState(null);
   const [displayWidth, setDisplayWidth] = useState(352);
+  const [previewNotice, setPreviewNotice] = useState('');
 
   const templateId = formatTemplate(format);
   const effectivePrintFormat = format === 'story' ? storyFormat : format;
@@ -109,53 +111,111 @@ export default function StripPreview({
   }, []);
 
   useEffect(() => {
-    let active = true;
-    let timer;
-    const render = async () => {
+    const queue = renderQueueRef.current;
+    queue.active = true;
+    return () => {
+      queue.active = false;
+      queue.latest = null;
+      queue.version += 1;
+    };
+  }, []);
+
+  useEffect(() => {
+    const queue = renderQueueRef.current;
+    const request = {
+      version: queue.version + 1,
+      makeLayout,
+      displayWidth,
+      templateId,
+      images,
+      filter,
+      background,
+      caption,
+      includeDate,
+      date,
+      captionStyle,
+      crops,
+      seed,
+      intensity,
+      mirror,
+      effectivePrintFormat,
+      showMark,
+      dateStampOverrides,
+    };
+    queue.version = request.version;
+    queue.latest = request;
+    setPreviewNotice('');
+
+    if (queue.running) return;
+    queue.running = true;
+
+    const renderLatest = async () => {
       try {
-        const nextLayout = await makeLayout();
-        if (!active) return;
-        setLayout(nextLayout);
-        const ratio = displayWidth / nextLayout.width;
-        const pixelRatio = Math.min(2, window.devicePixelRatio || 1);
-        const scale = Math.max(0.2, ratio * pixelRatio);
-        const preview = await composeKeepsake({
-          templateId,
-          images,
-          look: filter,
-          backdrop: background,
-          caption,
-          includeDate,
-          date,
-          captionStyle,
-          scale,
-          crops,
-          seed,
-          intensity,
-          mirror,
-          printFormat: effectivePrintFormat,
-          showMark,
-          dateStampOverrides,
-        });
-        if (!active || !canvasRef.current) return;
-        const canvas = canvasRef.current;
-        canvas.width = preview.width;
-        canvas.height = preview.height;
-        const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
-        context.imageSmoothingEnabled = true;
-        context.imageSmoothingQuality = 'high';
-        context.drawImage(preview, 0, 0);
-      } catch {
-        // Keep the previous composition on screen if a photo cannot be decoded.
+        while (queue.active && queue.latest) {
+          const current = queue.latest;
+          queue.latest = null;
+          try {
+            const nextLayout = await current.makeLayout();
+            if (!queue.active) return;
+            if (current.version === queue.version) setLayout(nextLayout);
+
+            const ratio = current.displayWidth / nextLayout.width;
+            const pixelRatio = Math.min(2, window.devicePixelRatio || 1);
+            const scale = Math.max(0.2, ratio * pixelRatio);
+            const options = {
+              templateId: current.templateId,
+              images: current.images,
+              look: current.filter,
+              backdrop: current.background,
+              caption: current.caption,
+              includeDate: current.includeDate,
+              date: current.date,
+              captionStyle: current.captionStyle,
+              scale,
+              crops: current.crops,
+              seed: current.seed,
+              intensity: current.intensity,
+              mirror: current.mirror,
+              printFormat: current.effectivePrintFormat,
+              showMark: current.showMark,
+              dateStampOverrides: current.dateStampOverrides,
+            };
+            let preview;
+            let usedOriginalFallback = false;
+            try {
+              preview = await composeKeepsake(options);
+            } catch {
+              preview = await composeKeepsake({ ...options, look: null, intensity: 0 });
+              usedOriginalFallback = true;
+            }
+
+            if (!queue.active || current.version !== queue.version || queue.latest) continue;
+            const canvas = canvasRef.current;
+            if (!canvas) continue;
+            canvas.width = preview.width;
+            canvas.height = preview.height;
+            const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
+            if (!context) throw new Error('Canvas rendering is unavailable.');
+            context.imageSmoothingEnabled = true;
+            context.imageSmoothingQuality = 'high';
+            context.drawImage(preview, 0, 0);
+            setPreviewNotice(usedOriginalFallback ? boothCopy.lookPreviewFallback : '');
+          } catch {
+            if (queue.active && current.version === queue.version && !queue.latest) {
+              setPreviewNotice(boothCopy.previewRenderError);
+            }
+          }
+        }
+      } finally {
+        queue.running = false;
+        if (queue.active && queue.latest) {
+          queue.running = true;
+          void renderLatest();
+        }
       }
     };
-    timer = window.setTimeout(() => {
-      void render();
-    }, 120);
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
+
+    void renderLatest();
   }, [
     background,
     caption,
@@ -402,6 +462,11 @@ export default function StripPreview({
         <span>{stageLabel}</span>
         <span>{stageSequence}</span>
       </div>
+      {previewNotice && (
+        <p className={styles.previewNotice} role="status">
+          {previewNotice}
+        </p>
+      )}
       <div
         className={styles.canvasStage}
         style={

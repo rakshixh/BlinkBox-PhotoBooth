@@ -74,11 +74,11 @@
     margin-bottom: $space-2;
   }
   .rerollButton {
-    min-height: 2.75rem;
+    min-height: $space-touch-target;
   }
   .intensityControl input {
-    min-height: 2.75rem;
-    touch-action: pan-x;
+    min-height: $space-touch-target;
+    touch-action: pan-y;
   }
 }
 @include respond(narrow) {
