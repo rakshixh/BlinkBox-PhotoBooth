@@ -33,10 +33,10 @@ Every format has a live preview. For multi-photo prints, drag within a frame to 
 
 ## Film looks
 
-BlinkBox includes an Original option and four monochrome treatments inspired by classic photo booths. Original keeps the uploaded photo unchanged; the film looks add their own subtle tone palette, grain, and print wear in both the live preview and JPEG export.
+BlinkBox selects Original by default, keeping the uploaded photo unchanged. You can also choose from four monochrome treatments inspired by classic photo booths, with tone, grain, and print wear shown in both the live preview and JPEG export.
 
-- **Booth Sepia** · Coin-operated, 1962.
 - **Original** · Keep the photo as it is.
+- **Booth Sepia** · Coin-operated, 1962.
 - **Aged Strip** · Found in a grandparent's drawer.
 - **Smoky Vignette** · Moody, soft, a little mysterious.
 - **Clean Mono** · Sharp black & white, zero fuss.
