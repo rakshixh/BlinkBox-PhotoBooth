@@ -33,18 +33,19 @@ Every format has a live preview. For multi-photo prints, drag within a frame to 
 
 ## Film looks
 
-BlinkBox includes four monochrome treatments inspired by classic photo booths. Each one maps luminance through its own subtle tone palette, with grain and print wear applied consistently in the live preview and JPEG export.
+BlinkBox includes an Original option and four monochrome treatments inspired by classic photo booths. Original keeps the uploaded photo unchanged; the film looks add their own subtle tone palette, grain, and print wear in both the live preview and JPEG export.
 
 - **Booth Sepia** · Coin-operated, 1962.
+- **Original** · Keep the photo as it is.
 - **Aged Strip** · Found in a grandparent's drawer.
 - **Smoky Vignette** · Moody, soft, a little mysterious.
 - **Clean Mono** · Sharp black & white, zero fuss.
 
-Choose a look, adjust its strength, or re-roll the grain and dust. Aged Strip selects the matching Aged Paper background automatically; you can change the background afterwards. The four visual references used while tuning the looks are kept in `docs/look-references/` and are not part of the app bundle.
+Choose Original to keep the photo unchanged, or select a film look and adjust its strength. Re-roll grain and dust on film looks. Aged Strip selects the matching Aged Paper background automatically; you can change the background afterwards. The four visual references used while tuning the film looks are kept in `docs/look-references/` and are not part of the app bundle.
 
 ## Highlights
 
-- Four classic monochrome looks and fifteen print backgrounds.
+- Four classic monochrome looks, an Original option, and fifteen print backgrounds.
 - Six keepsake formats, including one-photo, three-photo, and four-photo layouts.
 - Four caption styles, with an optional date and a choice to hide the BlinkBox mark.
 - JPEG export at high quality, with matching preview and output geometry.
@@ -98,7 +99,7 @@ npm run start
 
 `lib/booth/layout.js` defines the print geometry in design units. `lib/booth/compose.js` uses that geometry to draw the keepsake, while `components/StripPreview/StripPreview.jsx` paints the same composition into the live preview canvas. `lib/booth/export.js` creates the JPEG from the same composition code.
 
-The four looks live in `lib/booth/looks.js`. `lib/booth/looks/monochrome.js` contains the deterministic luminance, tone-map, diffusion, grain, vignette, and defect pipeline. Both the preview and export use it through `lib/booth/looks/renderLook.js`; larger photo renders run in a worker when the browser supports it, with a yielding Canvas2D fallback. Export contexts use sRGB and JPEG quality `0.92`.
+The four film looks and Original option live in `lib/booth/looks.js`. `lib/booth/looks/monochrome.js` contains the deterministic luminance, tone-map, diffusion, grain, vignette, and defect pipeline. Both the preview and export use it through `lib/booth/looks/renderLook.js`; larger photo renders run in a worker when the browser supports it, with a yielding Canvas2D fallback. Export contexts use sRGB and JPEG quality `0.92`.
 
 ### Add a film look
 
