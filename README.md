@@ -33,19 +33,31 @@ Every format has a live preview. For multi-photo prints, drag within a frame to 
 
 ## Film looks
 
-BlinkBox selects Original by default, keeping the uploaded photo unchanged. You can also choose from four monochrome treatments inspired by classic photo booths, with tone, grain, and print wear shown in both the live preview and JPEG export.
+BlinkBox selects Original by default, keeping the uploaded photo unchanged. You can also choose from sixteen vintage looks, with tone, grain, and print wear shown in both the live preview and JPEG export. Each thumbnail in the picker shows the look on your own photo.
 
 - **Original** · Keep the photo as it is.
+- **Silver Booth** · Coin-operated silver print, 1950s.
+- **Silver Screen** · Glowing Hollywood studio portrait.
+- **Portrait 400** · Airy, warm wedding film.
+- **Instant ’74** · Milky instant print with soft focus.
+- **After Hours** · Night film with halos around bright lights.
+- **Hand-Tinted** · Silver print with colour painted back in.
+- **Platinum** · Soft, matte fine-art print.
+- **Selenium** · Crisp print with plum shadows.
+- **Gilt Sepia** · Chocolate shadows and honey midtones.
+- **Tintype** · Dark, dramatic 1860s metal plate.
+- **Slide ’58** · Deep reds and rich shadows.
+- **Three-Strip** · Bold early-cinema colour.
 - **Booth Sepia** · Coin-operated, 1962.
 - **Aged Strip** · Found in a grandparent's drawer.
 - **Smoky Vignette** · Moody, soft, a little mysterious.
 - **Clean Mono** · Sharp black & white, zero fuss.
 
-Choose Original to keep the photo unchanged, or select a film look and adjust its strength. Re-roll grain and dust on film looks. Aged Strip selects the matching Aged Paper background automatically; you can change the background afterwards. The four visual references used while tuning the film looks are kept in `docs/look-references/` and are not part of the app bundle.
+Choose Original to keep the photo unchanged, or select a film look and adjust its strength. Re-roll grain and dust on film looks. Aged Strip selects the matching Aged Paper background automatically; you can change the background afterwards. The four visual references used while tuning the classic looks are kept in `docs/look-references/` and are not part of the app bundle.
 
 ## Highlights
 
-- Four classic monochrome looks, an Original option, and fifteen print backgrounds.
+- Sixteen darkroom and colour film looks, an Original option, and fifteen print backgrounds.
 - Six keepsake formats, including one-photo, three-photo, and four-photo layouts.
 - Four caption styles, with an optional date and a choice to hide the BlinkBox mark.
 - JPEG export at high quality, with matching preview and output geometry.
@@ -99,11 +111,30 @@ npm run start
 
 `lib/booth/layout.js` defines the print geometry in design units. `lib/booth/compose.js` uses that geometry to draw the keepsake, while `components/StripPreview/StripPreview.jsx` paints the same composition into the live preview canvas. `lib/booth/export.js` creates the JPEG from the same composition code.
 
-The four film looks and Original option live in `lib/booth/looks.js`. `lib/booth/looks/monochrome.js` contains the deterministic luminance, tone-map, diffusion, grain, vignette, and defect pipeline. Both the preview and export use it through `lib/booth/looks/renderLook.js`; larger photo renders run in a worker when the browser supports it, with a yielding Canvas2D fallback. Export contexts use sRGB and JPEG quality `0.92`.
+The looks and Original option live in `lib/booth/looks.js`. `lib/booth/looks/film.js` renders the twelve film looks, in colour or black and white, with dye mixing, tone curves, halation, and grain. `lib/booth/looks/monochrome.js` renders the four classic looks and contains the deterministic luminance, tone-map, diffusion, grain, vignette, and defect pipeline. Both the preview and export use them through `lib/booth/looks/renderLook.js`; larger photo renders run in a worker when the browser supports it, with a yielding Canvas2D fallback. Export contexts use sRGB and JPEG quality `0.92`.
 
 ### Add a film look
 
-Add a look object in `lib/booth/looks.js` with an `id`, `name`, short `note`, and `params`. The shared monochrome renderer reads its channel mix, levels, tone stops, diffusion, grain, vignette, and defect values; existing stages do not need a per-look implementation.
+Use `makeFilmLook` in `lib/booth/looks.js` for new looks. Every setting is optional.
+
+```js
+makeFilmLook('your-look-id', 'Your Look', 'A short mood line', {
+  exposure: 0.2,
+  matrix: [1.1, -0.05, -0.05, 0, 1, 0, 0, -0.05, 1.05], // or channelMix for black and white
+  halation: { threshold: 0.6, radius: 0.015, amount: 1, color: '#ff5426' },
+  curve: [
+    [0, 0.02],
+    [0.5, 0.5],
+    [1, 0.98],
+  ],
+  grain: { amount: 0.04, chroma: 0.3 },
+  vignette: { amount: 0.25, start: 0.5 },
+});
+```
+
+For black-and-white looks, `tones` maps brightness to colours, and `handColor` washes the photo's own colour back in.
+
+For a classic look, use `makeLook` with an `id`, `name`, short `note`, and `params`. The shared monochrome renderer reads its channel mix, levels, tone stops, diffusion, grain, vignette, and defect values; existing stages do not need a per-look implementation.
 
 ```js
 makeLook('your-look-id', 'Your Look', 'A short line about the mood.', {

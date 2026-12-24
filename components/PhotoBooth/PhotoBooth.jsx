@@ -400,6 +400,7 @@ export default function PhotoBooth() {
                 <div className={styles.lookControls}>
                   <FilterGallery
                     selected={selectedFilter}
+                    photo={images[activeIndex] ?? images.find(Boolean)}
                     onSelect={handleSelectLook}
                     intensity={lookIntensity}
                     onIntensityChange={setLookIntensity}

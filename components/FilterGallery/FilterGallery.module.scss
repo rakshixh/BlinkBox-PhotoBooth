@@ -10,21 +10,8 @@
   display: block;
   width: 100%;
   height: 100%;
-}
-.thumbnail[data-look='booth-sepia'] {
-  background: var(--artifact-sepia-light);
-}
-.thumbnail[data-look='original'] {
-  background: var(--paper);
-}
-.thumbnail[data-look='aged-strip'] {
-  background: var(--artifact-aged-light);
-}
-.thumbnail[data-look='smoky-vignette'] {
-  background: var(--artifact-sepia-dark);
-}
-.thumbnail[data-look='clean-mono'] {
-  background: var(--artifact-mono-light);
+  background: var(--paper-photo);
+  object-fit: cover;
 }
 .rerollButton {
   display: inline-flex;

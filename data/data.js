@@ -74,7 +74,7 @@ export const boothCopy = {
   boothSectionLabel: 'Make a blinkbox photo keepsake',
   metadataTitle: 'BlinkBox',
   metadataDescription:
-    'Turn a photo into a classic monochrome photobooth print. Choose from four carefully toned vintage looks, all processed privately in your browser.',
+    'Turn a photo into a vintage photobooth print. Choose from sixteen darkroom and colour film looks, all processed privately in your browser.',
   filterPreviewLabel: 'BX',
   customizationHeading: 'Custom Caption',
   borderHeading: 'Photo edge',
