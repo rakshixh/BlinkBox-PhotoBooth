@@ -19,3 +19,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait --wait-timeout 60
+      - run: curl --fail --silent --output /dev/null http://localhost:3000/

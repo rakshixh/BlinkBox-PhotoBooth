@@ -96,6 +96,18 @@ npm run build
 npm run start
 ```
 
+## Run with Docker
+
+With Docker installed, build and start the production app:
+
+```bash
+docker compose up --build -d
+```
+
+Open [http://localhost:3000](http://localhost:3000). If that port is taken, set `BLINKBOX_PORT` in your shell or in a `.env` file, for example `BLINKBOX_PORT=8080`. Stop the app with `docker compose down`.
+
+The image holds only the prebuilt site and a slim nginx server, with no Node.js, so it is about a 9 MB download. It runs as a non-root user with a read-only file system, and photos stay in the browser. Browsers allow the camera, installing, and offline use on `localhost` or over HTTPS, so put an HTTPS proxy in front of the container when you host it for other devices.
+
 ## Available scripts
 
 | Command          | Description                                        |

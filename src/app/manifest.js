@@ -1,5 +1,7 @@
 import { site } from '@/config/site';
 
+export const dynamic = 'force-static';
+
 export default function manifest() {
   return {
     id: '/',
