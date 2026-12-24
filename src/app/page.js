@@ -1,5 +1,13 @@
-import PhotoBooth from '@/components/PhotoBooth/PhotoBooth';
+import SiteInfo from '@/components/SiteInfo';
+import Booth from '@/features/booth/Booth';
 
 export default function HomePage() {
-  return <PhotoBooth />;
+  return (
+    <>
+      <main>
+        <Booth />
+      </main>
+      <SiteInfo />
+    </>
+  );
 }

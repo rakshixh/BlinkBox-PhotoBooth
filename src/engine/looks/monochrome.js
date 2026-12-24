@@ -1,35 +1,8 @@
+import { hashLookSeed, mulberry32 } from '../random.js';
+import { pace } from './pace.js';
+
 const LUT_CACHE = new WeakMap();
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
-
-export function mulberry32(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function hashLookSeed(sessionSeed, frameSeed, lookId) {
-  let hash = (sessionSeed ^ Math.imul(frameSeed + 1, 0x9e3779b1)) >>> 0;
-  for (let index = 0; index < lookId.length; index += 1) {
-    hash = Math.imul(hash ^ lookId.charCodeAt(index), 16777619) >>> 0;
-  }
-  return hash >>> 0;
-}
-
-export function getLookPhotoRotation(look) {
-  const rotation = Number(look?.params?.paperRotation) || 0;
-  if (rotation <= 0) return 0;
-  return (mulberry32(hashLookSeed(0, 0, look.id))() * 2 - 1) * rotation;
-}
-
-export function getStoryRotation(lookId = 'booth-sepia', backdropId = 'paper-classic') {
-  const stableSeed = hashLookSeed(1, 0, `${lookId}|${backdropId}`);
-  return mulberry32(stableSeed)() * 8 - 4;
-}
 
 function hashAt(seed, x, y) {
   let value = (seed ^ Math.imul(x + 1, 0x1f123bb5) ^ Math.imul(y + 1, 0x5f356495)) >>> 0;
@@ -100,10 +73,6 @@ export function buildLookLut(lookOrParams) {
   return table;
 }
 
-async function yieldToBrowser() {
-  await new Promise((resolve) => setTimeout(resolve, 0));
-}
-
 async function blurLuminance(source, width, height, radius) {
   const count = width * height;
   const horizontal = new Float32Array(count);
@@ -122,7 +91,7 @@ async function blurLuminance(source, width, height, radius) {
       const addX = Math.min(width - 1, x + radius + 1);
       sum += source[row + addX] - source[row + removeX];
     }
-    if (y > 0 && y % 24 === 0) await yieldToBrowser();
+    if (y > 0 && y % 24 === 0) await pace();
   }
 
   for (let x = 0; x < width; x += 1) {
@@ -136,7 +105,7 @@ async function blurLuminance(source, width, height, radius) {
       const addY = Math.min(height - 1, y + radius + 1);
       sum += horizontal[addY * width + x] - horizontal[removeY * width + x];
     }
-    if (x > 0 && x % 48 === 0) await yieldToBrowser();
+    if (x > 0 && x % 48 === 0) await pace();
   }
   return output;
 }
@@ -301,7 +270,7 @@ export async function renderLookImageData(
         source[index + 1] * greenWeight +
         source[index + 2] * blueWeight) /
       255;
-    if (pixel > 0 && pixel % (width * 32) === 0) await yieldToBrowser();
+    if (pixel > 0 && pixel % (width * 32) === 0) await pace();
   }
 
   const pixelScale = width / Math.max(1, designWidth);
@@ -316,7 +285,7 @@ export async function renderLookImageData(
       const sourceTone = luminance[index];
       const softTone = sourceTone * (1 - amount) + blurred[index] * amount;
       luminance[index] = 1 - (1 - softTone) * (1 - blurred[index] * glow * amount);
-      if (index > 0 && index % (width * 32) === 0) await yieldToBrowser();
+      if (index > 0 && index % (width * 32) === 0) await pace();
     }
   }
 
@@ -327,7 +296,7 @@ export async function renderLookImageData(
     const amount = clamp(sharpen.amount, 0, 1);
     for (let index = 0; index < count; index += 1) {
       luminance[index] = clamp(luminance[index] + (luminance[index] - blurred[index]) * amount);
-      if (index > 0 && index % (width * 32) === 0) await yieldToBrowser();
+      if (index > 0 && index % (width * 32) === 0) await pace();
     }
   }
 
@@ -385,7 +354,7 @@ export async function renderLookImageData(
       );
       output[index + 3] = source[index + 3];
     }
-    if (y > 0 && y % 24 === 0) await yieldToBrowser();
+    if (y > 0 && y % 24 === 0) await pace();
   }
   return { width, height, data: output };
 }

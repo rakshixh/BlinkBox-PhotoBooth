@@ -1,34 +1,27 @@
-import './globals.scss';
-import { boothCopy } from '@/data/data';
-import { boothStampFont, classicCaptionFont, handwrittenFont, typewriterFont } from '@/app/fonts';
+import { displayFont, interfaceFont } from '@/config/fonts';
+import { site } from '@/config/site';
+import '@/styles/globals.scss';
 
 export const metadata = {
-  metadataBase: new URL('https://blinkbox-photobooth.vercel.app'),
-  title: boothCopy.metadataTitle,
-  description: boothCopy.metadataDescription,
-  applicationName: 'BlinkBox Photo Booth',
-  appleWebApp: { capable: true, title: 'BlinkBox', statusBarStyle: 'default' },
-  icons: { icon: '/icon-192.svg', apple: '/icon-192.svg' },
+  metadataBase: new URL(site.url),
+  title: site.title,
+  description: site.description,
+  applicationName: site.name,
+  alternates: { canonical: '/' },
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
   openGraph: {
     type: 'website',
-    url: 'https://blinkbox-photobooth.vercel.app',
-    title: boothCopy.metadataTitle,
-    description: boothCopy.metadataDescription,
-    siteName: 'BlinkBox Photo Booth',
-    images: [
-      { url: '/opengraph-image', width: 1200, height: 630, alt: 'BlinkBox Photo Booth keepsakes' },
-    ],
+    url: '/',
+    title: site.title,
+    description: site.description,
+    siteName: site.name,
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: boothCopy.metadataTitle,
-    description: boothCopy.metadataDescription,
-    images: ['/opengraph-image'],
-  },
+  twitter: { card: 'summary_large_image' },
 };
 
 export const viewport = {
-  themeColor: '#f4f0e8',
+  themeColor: site.themeColor,
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -36,12 +29,8 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body
-        className={`${typewriterFont.variable} ${handwrittenFont.variable} ${classicCaptionFont.variable} ${boothStampFont.variable}`}
-      >
-        {children}
-      </body>
+    <html lang="en" className={`${interfaceFont.variable} ${displayFont.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

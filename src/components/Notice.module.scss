@@ -1,0 +1,33 @@
+.notice {
+  display: grid;
+  min-height: 100dvh;
+  padding: 24px;
+  align-content: center;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+
+  h1 {
+    font:
+      400 40px/1.1 var(--font-display),
+      serif;
+  }
+
+  p {
+    max-width: 24em;
+  }
+
+  a,
+  button {
+    display: inline-flex;
+    min-height: 50px;
+    padding: 0 24px;
+    align-items: center;
+    border: var(--line);
+    border-radius: 99px;
+    background: var(--tomato);
+    box-shadow: var(--pop);
+    font-weight: 700;
+    text-decoration: none;
+  }
+}

@@ -13,7 +13,7 @@ const makeLook = (id, name, note, params, options = {}) =>
     params: deepFreeze(params),
   });
 
-// Film looks use the colour-capable renderer in looks/film.js.
+// Film looks use the colour-capable renderer in film.js.
 const makeFilmLook = (id, name, note, params) =>
   makeLook(id, name, note, params, { renderer: 'film' });
 
@@ -327,7 +327,7 @@ export const looks = Object.freeze([
     grain: { amount: 0.03 },
     vignette: { amount: 0.3, start: 0.5 },
   }),
-  makeLook('booth-sepia', 'Booth Sepia', 'Coin-operated, 1962.', {
+  makeLook('booth-sepia', 'Booth Sepia', 'Coin-operated, 1962', {
     channelMix: [0.3, 0.59, 0.11],
     blackPoint: 0.08,
     whitePoint: 0.975,
@@ -385,5 +385,26 @@ export const looks = Object.freeze([
     frameEdge: 0,
   }),
 ]);
+
+/** The picker shows looks in this order. */
+export const lookGroups = [
+  {
+    name: 'Colour film',
+    ids: [
+      'original',
+      'portrait-400',
+      'instant-74',
+      'after-hours',
+      'hand-tinted',
+      'slide-58',
+      'three-strip',
+    ],
+  },
+  {
+    name: 'Darkroom',
+    ids: ['silver-booth', 'silver-screen', 'platinum', 'selenium', 'gilt-sepia', 'tintype'],
+  },
+  { name: 'Booth classics', ids: ['booth-sepia', 'aged-strip', 'smoky-vignette', 'clean-mono'] },
+];
 
 export const DEFAULT_LOOK_ID = 'original';

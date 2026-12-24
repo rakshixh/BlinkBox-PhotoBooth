@@ -1,458 +1,291 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import BoothHeader from '@/components/BoothHeader/BoothHeader';
-import BoothArtifact from '@/components/BoothArtifact/BoothArtifact';
-import StripPreview from '@/components/StripPreview/StripPreview';
-import CaptureControls from '@/components/CaptureControls/CaptureControls';
-import FilterGallery from '@/components/FilterGallery/FilterGallery';
-import FormatPicker from '@/components/FormatPicker/FormatPicker';
-import DownloadToast from '@/components/DownloadToast/DownloadToast';
-import ExportActions from '@/components/ExportActions/ExportActions';
-import Icon from '@/components/Icon/Icon';
-import { usePhotoBoothSession } from '@/hooks/usePhotoBoothSession';
-import { useOfflineAppCache } from '@/hooks/useOfflineAppCache';
-import styles from './PhotoBooth.module.scss';
-import { backgrounds, boothCopy, captionStyles, looks } from '@/data/data';
-import { DEFAULT_LOOK_ID } from '@/lib/booth/looks';
-import { exportKeepsake } from '@/lib/booth/export';
-import { formatDateInputValue, getTodayDateInputValue } from '@/lib/formatPhotoDate';
-import {
-  canShareKeepsake,
-  createKeepsakeFile,
-  saveKeepsake,
-  shareKeepsake,
-} from '@/lib/downloadCanvas';
-import { boothStampFont, classicCaptionFont, handwrittenFont, typewriterFont } from '@/app/fonts';
+import AboutDialog from '@/features/pwa/AboutDialog';
+import { useServiceWorker } from '@/features/pwa/useServiceWorker';
+import { backgrounds } from '@/config/backgrounds';
+import { captionStyles } from '@/config/captionStyles';
+import { getPhotoCount, prints } from '@/config/prints';
+import { warmUp } from '@/engine/looks/client';
+import { DEFAULT_LOOK_ID, looks } from '@/engine/looks/catalog';
+import styles from './Booth.module.scss';
+import CameraStage from './components/CameraStage';
+import LayoutPanel from './components/LayoutPanel';
+import LooksPanel from './components/LooksPanel';
+import PhotosPanel from './components/PhotosPanel';
+import PrintPanel from './components/PrintPanel';
+import PrintPreview from './components/PrintPreview';
+import TabBar from './components/TabBar';
+import Toast from './components/Toast';
+import TopBar from './components/TopBar';
+import { formatPrintDate } from './dates';
+import { useIsHydrated, useStoredFlag } from './hooks/useBrowserState';
+import { useCamera } from './hooks/useCamera';
+import { useCaptureSession } from './hooks/useCaptureSession';
+import { usePhotos } from './hooks/usePhotos';
+import { useSavePrint } from './hooks/useSavePrint';
 
-const BackdropPicker = dynamic(() => import('@/components/BackdropPicker/BackdropPicker'));
-const StripCustomization = dynamic(
-  () => import('@/components/StripCustomization/StripCustomization'),
-);
-
-const captionFontFamilies = {
-  typewriter: typewriterFont.style.fontFamily,
-  handwritten: handwrittenFont.style.fontFamily,
-  'classic-serif': classicCaptionFont.style.fontFamily,
-  'booth-stamp': boothStampFont.style.fontFamily,
+const initialDesign = {
+  printId: 'strip',
+  storyPrint: 'instant',
+  lookId: DEFAULT_LOOK_ID,
+  intensity: 1,
+  seed: 1,
+  backgroundId: backgrounds[0].id,
+  caption: '',
+  hasDate: true,
+  date: '',
+  captionStyleId: captionStyles[0].id,
+  showMark: true,
 };
 
-export default function PhotoBooth() {
-  const [format, setFormat] = useState('strip');
-  const [mobilePanel, setMobilePanel] = useState('capture');
-  const mobileEditorContentRef = useRef(null);
-  const [storyFormat, setStoryFormat] = useState('polaroid');
-  const [selectedFilter, setSelectedFilter] = useState(
-    () => looks.find((look) => look.id === DEFAULT_LOOK_ID) ?? looks[0],
+const byId = (items, id) => items.find((item) => item.id === id);
+
+export default function Booth() {
+  const [design, setDesign] = useState(initialDesign);
+  const [tab, setTab] = useState('photos');
+  const [selected, setSelected] = useState(null);
+  const [isCameraOn, setIsCameraOn] = useState(false);
+  const [seconds, setSeconds] = useState(3);
+  const [hasSound, setHasSound] = useStoredFlag('blinkbox-shutter-sound');
+  const [toast, setToast] = useState(null);
+  const isHydrated = useIsHydrated();
+  const aboutRef = useRef(null);
+  const pickerRef = useRef(null);
+  const pickerSlotRef = useRef(null);
+  const hasSeenLooksRef = useRef(false);
+
+  const updateDesign = useCallback(
+    (changes) => setDesign((current) => ({ ...current, ...changes })),
+    [],
   );
-  const [selectedBackdrop, setSelectedBackdrop] = useState(backgrounds[0]);
-  const [caption, setCaption] = useState(boothCopy.defaultCaption);
-  const [includeDate, setIncludeDate] = useState(true);
-  const [customDate, setCustomDate] = useState('');
-  const [selectedCaptionStyle, setSelectedCaptionStyle] = useState(captionStyles[0]);
-  const [lookIntensity, setLookIntensity] = useState(1);
-  const [sessionSeed, setSessionSeed] = useState(1);
-  const [crops, setCrops] = useState({});
-  const [dateStampOverrides, setDateStampOverrides] = useState({});
-  const [showMark, setShowMark] = useState(true);
-  const [toastVisible, setToastVisible] = useState(false);
-  const [toastDismissed, setToastDismissed] = useState(false);
-  const [exportError, setExportError] = useState('');
-  const exportCacheRef = useRef(null);
-  const dismissToast = useCallback(() => {
-    setToastVisible(false);
-    setToastDismissed(true);
-  }, []);
-  const session = usePhotoBoothSession({ format, onFormatChange: setFormat, storyFormat });
-  const {
-    mode,
-    images,
-    activeIndex,
-    setActiveIndex,
-    cameraReady,
-    cameraError,
-    uploadError,
-    countdown,
-    countdownDuration,
-    setCountdownDuration,
-    busy,
-    videoRef,
-    cameraCount,
-    mirrorCamera,
-    setMirrorCamera,
-    flashActive,
-    soundEnabled,
-    setShutterSound,
-    requiredPhotoCount,
-    changeFormat,
-    changeStoryFormat,
-    changeMode,
-    switchCamera,
-    handleUpload,
-    handleDropFiles,
-    moveImage,
-    startCapture,
-  } = session;
+  const showMessage = useCallback((text) => setToast({ text, id: Date.now() }), []);
+  const closeToast = useCallback(() => setToast(null), []);
 
-  useOfflineAppCache();
+  useServiceWorker();
+  useEffect(() => warmUp(), []);
 
+  const photoCount = getPhotoCount(design.printId, design.storyPrint);
+  const { slots, addFiles, setPhoto, setCrop, remove, swap } = usePhotos(photoCount, showMessage);
+  const photos = useMemo(() => slots.slice(0, photoCount), [slots, photoCount]);
+  const missing = photos.filter((photo) => !photo).length;
+  const hasPhotos = missing < photoCount;
+
+  // Warn before a refresh or closed tab throws away photos that only exist on this page.
   useEffect(() => {
-    if (mobileEditorContentRef.current) mobileEditorContentRef.current.scrollTop = 0;
-  }, [mobilePanel]);
+    if (!hasPhotos) return undefined;
+    const warn = (event) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [hasPhotos]);
 
-  useEffect(() => {
-    setCrops({});
-    setDateStampOverrides({});
-  }, [format, storyFormat]);
-
-  useEffect(() => {
-    setDateStampOverrides({});
-  }, [selectedFilter.id]);
-
-  useEffect(() => {
-    setCustomDate(getTodayDateInputValue());
-  }, []);
-
-  const resolvedCaptionStyle = useMemo(
+  const look = byId(looks, design.lookId);
+  const print = useMemo(
     () => ({
-      ...selectedCaptionStyle,
-      fontFamily: captionFontFamilies[selectedCaptionStyle.id] ?? 'Georgia, serif',
+      template: byId(prints, design.printId).template,
+      storyPrint: design.storyPrint,
+      photos,
+      look: byId(looks, design.lookId),
+      intensity: design.intensity,
+      seed: design.seed,
+      background: byId(backgrounds, design.backgroundId),
+      caption: design.caption,
+      captionStyle: byId(captionStyles, design.captionStyleId),
+      dateText: design.hasDate && isHydrated ? formatPrintDate(design.date) : '',
+      showMark: design.showMark,
     }),
-    [selectedCaptionStyle],
+    [design, isHydrated, photos],
   );
 
-  const exportOptions = useMemo(
-    () => ({
-      templateId: format === 'strip4' ? 'strip-4' : format,
-      images,
-      look: selectedFilter,
-      backdrop: selectedBackdrop,
-      caption,
-      includeDate,
-      date: formatDateInputValue(customDate),
-      captionStyle: resolvedCaptionStyle,
-      crops,
-      seed: sessionSeed,
-      intensity: lookIntensity,
-      mirror: false,
-      printFormat: storyFormat,
-      showMark,
-      dateStampOverrides,
-    }),
-    [
-      caption,
-      customDate,
-      crops,
-      dateStampOverrides,
-      format,
-      images,
-      includeDate,
-      lookIntensity,
-      resolvedCaptionStyle,
-      selectedFilter,
-      selectedBackdrop,
-      sessionSeed,
-      showMark,
-      storyFormat,
-    ],
+  const { busyAction, save, share } = useSavePrint({
+    print,
+    printId: design.printId,
+    onMessage: showMessage,
+  });
+  const whenComplete = (action) => () => {
+    if (missing === 0) {
+      void action();
+      return;
+    }
+    setTab('photos');
+    showMessage(`Add ${missing} more ${missing === 1 ? 'photo' : 'photos'} first.`);
+  };
+
+  const goToLooks = useCallback(() => {
+    if (hasSeenLooksRef.current) return;
+    hasSeenLooksRef.current = true;
+    setTab('looks');
+  }, []);
+
+  const { videoRef, ...camera } = useCamera(isCameraOn);
+  const capture = useCaptureSession({
+    takePhoto: camera.takePhoto,
+    onPhoto: setPhoto,
+    onFinish: () => {
+      setIsCameraOn(false);
+      goToLooks();
+    },
+    onError: showMessage,
+  });
+  const isCapturing = Boolean(capture.session);
+
+  const handleFiles = useCallback(
+    async (files, slot = null) => {
+      const added = await addFiles(files, slot);
+      if (!added) return;
+      setIsCameraOn(false);
+      setSelected(null);
+      // The first complete print moves on to the looks, which is the natural next step.
+      if (files.length >= missing) goToLooks();
+    },
+    [addFiles, goToLooks, missing],
   );
 
-  const getExportFile = async () => {
-    const signature = JSON.stringify({
-      format,
-      images,
-      look: selectedFilter.id,
-      backdrop: selectedBackdrop.id,
-      caption,
-      includeDate,
-      customDate,
-      captionStyle: selectedCaptionStyle.id,
-      crops,
-      dateStampOverrides,
-      sessionSeed,
-      lookIntensity,
-      storyFormat,
-      showMark,
-    });
-    if (exportCacheRef.current?.signature === signature) return exportCacheRef.current.file;
-    const blob = await exportKeepsake(exportOptions);
-    const file = createKeepsakeFile(blob, format);
-    exportCacheRef.current = { signature, file };
-    return file;
+  const handlePicked = (event) => {
+    const files = Array.from(event.target.files);
+    event.target.value = '';
+    void handleFiles(files, pickerSlotRef.current);
   };
+  const pickPhotos = useCallback((slot = null) => {
+    pickerSlotRef.current = slot;
+    pickerRef.current.multiple = slot === null;
+    pickerRef.current.click();
+  }, []);
 
-  const handleSave = async () => {
-    setExportError('');
-    try {
-      const file = await getExportFile();
-      saveKeepsake(file, format);
-      if (!toastDismissed) setToastVisible(true);
-    } catch {
-      setExportError('We couldn’t make that JPEG. Please try again.');
-    }
-  };
-
-  const handleShare = async () => {
-    setExportError('');
-    try {
-      const file = await getExportFile();
-      if (canShareKeepsake(file)) {
-        await shareKeepsake(file);
-        if (!toastDismissed) setToastVisible(true);
-      } else {
-        saveKeepsake(file, format);
-        setExportError(boothCopy.shareFallbackLabel);
-        if (!toastDismissed) setToastVisible(true);
-      }
-    } catch (error) {
-      if (error?.name !== 'AbortError')
-        setExportError('Sharing was interrupted. Your photos remain on this device.');
-    }
-  };
-
-  const onCropChange = (index, crop) => setCrops((current) => ({ ...current, [index]: crop }));
-  const onDateStampChange = (index, enabled) =>
-    setDateStampOverrides((current) => ({ ...current, [index]: enabled }));
-  const handleMoveImage = (from, to) => {
-    moveImage(from, to);
-    const swapEntries = (current) => {
-      const next = { ...current };
-      [next[from], next[to]] = [next[to], next[from]];
-      return next;
+  useEffect(() => {
+    const paste = (event) => {
+      const files = event.clipboardData?.files;
+      if (files?.length) void handleFiles(files);
     };
-    setCrops(swapEntries);
-    setDateStampOverrides(swapEntries);
+    window.addEventListener('paste', paste);
+    return () => window.removeEventListener('paste', paste);
+  }, [handleFiles]);
+
+  const startCapture = () => {
+    const slotIds = photos.map((_, index) => index);
+    const empty = slotIds.filter((index) => !photos[index]);
+    const wanted = selected !== null ? [selected] : empty.length > 0 ? empty : slotIds;
+    setSelected(null);
+    void capture.start(wanted, { seconds, hasSound });
   };
-  const rerollGrainDust = () => {
-    setSessionSeed((seed) => seed + 1);
+  const toggleCamera = (next) => {
+    capture.stop();
+    setIsCameraOn(next);
+  };
+  const changePrint = (changes) => {
+    capture.stop();
+    setSelected(null);
+    updateDesign(changes);
+  };
+  const changeTab = (next) => {
+    if (next !== 'photos' && isCameraOn) toggleCamera(false);
+    if (next === 'looks') hasSeenLooksRef.current = true;
+    setTab(next);
   };
 
-  const cycleLook = (direction) => {
-    const choices = looks;
-    if (choices.length < 2) return;
-    const currentIndex = choices.findIndex((look) => look.id === selectedFilter.id);
-    const nextIndex = (currentIndex + direction + choices.length) % choices.length;
-    handleSelectLook(choices[nextIndex]);
+  const panels = {
+    layout: <LayoutPanel design={design} onChange={changePrint} />,
+    photos: (
+      <PhotosPanel
+        photos={photos}
+        selected={selected}
+        onSelect={setSelected}
+        onPick={pickPhotos}
+        isCameraOn={isCameraOn}
+        onToggleCamera={toggleCamera}
+        camera={camera}
+        isCapturing={isCapturing}
+        onCapture={startCapture}
+        onStop={capture.stop}
+        seconds={seconds}
+        onSecondsChange={setSeconds}
+        hasSound={hasSound}
+        onSoundChange={setHasSound}
+      />
+    ),
+    looks: (
+      <LooksPanel
+        photo={photos[selected] ?? photos.find(Boolean)}
+        lookId={design.lookId}
+        intensity={design.intensity}
+        onChange={updateDesign}
+        onShuffle={() => updateDesign({ seed: design.seed + 1 })}
+      />
+    ),
+    print: (
+      <PrintPanel
+        design={design}
+        onChange={updateDesign}
+        onChooseLayout={() => changeTab('layout')}
+      />
+    ),
   };
-
-  const handleSelectLook = (look) => {
-    setSelectedFilter(look);
-  };
-
-  const handleFormatChange = (nextFormat) => {
-    changeFormat(nextFormat);
-    setMobilePanel('capture');
-  };
-
-  const handleStoryFormatChange = (nextStoryFormat) => {
-    changeStoryFormat(nextStoryFormat);
-    setStoryFormat(nextStoryFormat);
-    setMobilePanel('capture');
-  };
-
-  const downloadLabel =
-    format === 'photo'
-      ? boothCopy.downloadPhotoLabel
-      : format === 'polaroid'
-        ? boothCopy.downloadPolaroidLabel
-        : format === 'mini'
-          ? boothCopy.downloadMiniLabel
-          : format === 'story'
-            ? boothCopy.downloadStoryLabel
-            : format === 'strip4'
-              ? 'Download my 4-photo strip'
-              : boothCopy.downloadStripLabel;
 
   return (
-    <main className={styles.page} id="top">
-      <div className={styles.shell}>
-        <BoothHeader />
-        <section className={styles.intro}>
-          <div className={styles.introCopy}>
-            <span className={styles.eyebrow}>
-              <i />
-              {boothCopy.eyebrow}
-            </span>
-            <div className={styles.artifactSlot}>
-              <BoothArtifact />
-            </div>
-            <h1>
-              {boothCopy.title.split('\n').map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </h1>
-            <p>{boothCopy.intro}</p>
-          </div>
-        </section>
-
-        <section className={styles.booth} aria-label={boothCopy.boothSectionLabel}>
-          <div className={styles.previewColumn}>
-            <StripPreview
-              format={format}
-              images={images}
-              filter={selectedFilter}
-              activeIndex={activeIndex}
-              onSelectImage={setActiveIndex}
-              onDropFiles={handleDropFiles}
-              onMoveImage={handleMoveImage}
-              background={selectedBackdrop}
-              caption={caption}
-              includeDate={includeDate}
-              date={formatDateInputValue(customDate)}
-              captionStyle={resolvedCaptionStyle}
-              intensity={lookIntensity}
-              crops={crops}
-              onCropChange={onCropChange}
-              onCycleLook={cycleLook}
-              storyFormat={storyFormat}
-              seed={sessionSeed}
-              showMark={showMark}
-              dateStampOverrides={dateStampOverrides}
-              onDateStampChange={onDateStampChange}
-            />
-          </div>
-          <div className={styles.editorColumn}>
-            <div className={styles.editorIntro}>
-              <h2>{boothCopy.editorHeading}</h2>
-              <p>{boothCopy.editorHint}</p>
-            </div>
-            <FormatPicker
-              format={format}
-              busy={busy}
-              onChange={handleFormatChange}
-              storyFormat={storyFormat}
-              onStoryFormatChange={handleStoryFormatChange}
-            />
-            <div
-              className={styles.mobileEditorNav}
-              role="tablist"
-              aria-label={boothCopy.mobileEditorLabel}
-            >
-              {[
-                { id: 'capture', label: boothCopy.mobilePhotoTabLabel, icon: 'camera' },
-                { id: 'look', label: boothCopy.mobileLooksTabLabel, icon: 'photo' },
-                { id: 'print', label: boothCopy.mobilePrintTabLabel, icon: 'polaroid' },
-              ].map((tab) => (
-                <button
-                  id={`mobile-tab-${tab.id}`}
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={mobilePanel === tab.id}
-                  aria-controls="mobileEditorPanel"
-                  disabled={tab.id === 'print' && format === 'photo'}
-                  className={mobilePanel === tab.id ? styles.mobileEditorTabActive : ''}
-                  onClick={() => setMobilePanel(tab.id)}
-                >
-                  <Icon name={tab.icon} size={17} />
-                  <span>{tab.label}</span>
-                </button>
-              ))}
-            </div>
-            <div
-              id="mobileEditorPanel"
-              ref={mobileEditorContentRef}
-              className={styles.mobileEditorContent}
-              data-mobile-panel={mobilePanel}
-              role="tabpanel"
-              aria-labelledby={`mobile-tab-${mobilePanel}`}
-            >
-              <div className={styles.sourceEditor}>
-                <CaptureControls
-                  mode={mode}
-                  setMode={changeMode}
-                  format={format}
-                  storyFormat={storyFormat}
-                  videoRef={videoRef}
-                  cameraReady={cameraReady}
-                  busy={busy}
-                  countdown={countdown}
-                  countdownDuration={countdownDuration}
-                  setCountdownDuration={setCountdownDuration}
-                  onUpload={handleUpload}
-                  onDropFiles={handleDropFiles}
-                  uploadError={uploadError}
-                  onStartCapture={startCapture}
-                  onDownload={handleSave}
-                  onShare={handleShare}
-                  downloadLabel={downloadLabel}
-                  canDownload={images.filter(Boolean).length === requiredPhotoCount}
-                  cameraError={cameraError}
-                  cameraCount={cameraCount}
-                  mirrorCamera={mirrorCamera}
-                  setMirrorCamera={setMirrorCamera}
-                  switchCamera={switchCamera}
-                  flashActive={flashActive}
-                  soundEnabled={soundEnabled}
-                  setShutterSound={setShutterSound}
-                  filter={selectedFilter}
-                  lookIntensity={lookIntensity}
-                  isPanelActive={mobilePanel === 'capture'}
-                />
-                {exportError && (
-                  <p className={styles.exportError} role="alert">
-                    {exportError}
-                  </p>
-                )}
-              </div>
-              <div className={styles.liveEditor}>
-                <div className={styles.lookControls}>
-                  <FilterGallery
-                    selected={selectedFilter}
-                    photo={images[activeIndex] ?? images.find(Boolean)}
-                    onSelect={handleSelectLook}
-                    intensity={lookIntensity}
-                    onIntensityChange={setLookIntensity}
-                    onReroll={rerollGrainDust}
-                  />
-                </div>
-                {format !== 'photo' && (
-                  <div className={styles.printControls}>
-                    <BackdropPicker selected={selectedBackdrop} onSelect={setSelectedBackdrop} />
-                    <StripCustomization
-                      caption={caption}
-                      onCaptionChange={setCaption}
-                      includeDate={includeDate}
-                      onIncludeDateChange={setIncludeDate}
-                      customDate={customDate}
-                      onCustomDateChange={setCustomDate}
-                      captionStyle={selectedCaptionStyle}
-                      onCaptionStyleChange={setSelectedCaptionStyle}
-                      showMark={showMark}
-                      onShowMarkChange={setShowMark}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className={styles.mobileExportActions}>
-            <ExportActions
-              variant="mobile"
-              onDownload={handleSave}
-              onShare={handleShare}
-              downloadLabel={downloadLabel}
-              canDownload={images.filter(Boolean).length === requiredPhotoCount}
-              busy={busy}
-            />
-          </div>
-        </section>
-
-        <footer className={styles.footer}>
-          <span>{boothCopy.footerNote}</span>
-          <span>{boothCopy.footerMeta}</span>
-        </footer>
+    <section
+      className={styles.booth}
+      aria-label="Photobooth"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        if (!isCapturing) void handleFiles(event.dataTransfer.files);
+      }}
+    >
+      <TopBar
+        onAbout={() => aboutRef.current.showModal()}
+        onSave={whenComplete(save)}
+        onShare={whenComplete(share)}
+        busyAction={busyAction}
+        isReady={missing === 0}
+      />
+      <div className={styles.stage}>
+        {isCameraOn ? (
+          <CameraStage
+            camera={camera}
+            videoRef={videoRef}
+            session={capture.session}
+            print={print}
+            slot={capture.session?.slot ?? photos.findIndex((photo) => !photo)}
+          />
+        ) : (
+          <PrintPreview
+            print={print}
+            selected={selected}
+            onSelect={setSelected}
+            onPick={pickPhotos}
+            onCrop={setCrop}
+            onSwap={swap}
+            onRemove={remove}
+            onError={showMessage}
+          />
+        )}
+        <Toast toast={toast} onClose={closeToast} />
       </div>
-      {toastVisible && (
-        <DownloadToast
-          message={boothCopy.downloadToastMessage}
-          githubLabel={boothCopy.downloadContributionLabel}
-          githubHref={boothCopy.githubRepositoryUrl}
-          duration={boothCopy.downloadToastDuration}
-          onClose={dismissToast}
-        />
-      )}
-    </main>
+      <TabBar tab={tab} onChange={changeTab} isDisabled={isCapturing} />
+      <div
+        className={styles.panel}
+        key={tab}
+        id="booth-panel"
+        role="tabpanel"
+        aria-labelledby={`tab-${tab}`}
+        tabIndex={-1}
+      >
+        {panels[tab]}
+      </div>
+      <input
+        ref={pickerRef}
+        type="file"
+        multiple
+        hidden
+        accept="image/*,.heic,.heif"
+        onChange={handlePicked}
+        aria-label="Choose photos"
+      />
+      <AboutDialog ref={aboutRef} />
+      <span className="visually-hidden" aria-live="polite">
+        {isCapturing && capture.session.count ? capture.session.count : ''}
+        {look.name} look selected
+      </span>
+    </section>
   );
 }

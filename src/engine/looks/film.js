@@ -1,4 +1,5 @@
-import { hashLookSeed, mulberry32 } from './monochrome.js';
+import { hashLookSeed, mulberry32 } from '../random.js';
+import { pace } from './pace.js';
 
 /*
  * Colour-capable film renderer.
@@ -20,7 +21,6 @@ let grainTile;
 
 const clamp = (value, min = 0, max = 1) => (value < min ? min : value > max ? max : value);
 const screen = (base, light) => 1 - (1 - clamp(base)) * (1 - clamp(light));
-const yieldToBrowser = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const toLinear = Float32Array.from({ length: 256 }, (_, value) => (value / 255) ** 2.2);
 // Indexed by square root, which keeps shadow precision without a power call for every pixel.
@@ -310,7 +310,6 @@ export async function renderFilmImageData(imageData, { look, intensity = 1, seed
 
   const expose = makeExposure(params);
   const { channels, wash } = getTables(params);
-  let lastPause = performance.now();
   const layers = buildLayers(source, width, height, params, expose);
 
   const { soften, sharpen, halation, grain, vignette, leak } = params;
@@ -367,7 +366,9 @@ export async function renderFilmImageData(imageData, { look, intensity = 1, seed
     for (let x = 0; x < width; x += 1) {
       const index = (y * width + x) * 4;
       expose(source[index], source[index + 1], source[index + 2], pixel);
-      let [red, green, blue] = pixel;
+      let red = pixel[0];
+      let green = pixel[1];
+      let blue = pixel[2];
 
       if (layers) {
         const from = layerColumn[x] * planeCount;
@@ -457,11 +458,7 @@ export async function renderFilmImageData(imageData, { look, intensity = 1, seed
       output[index + 2] = source[index + 2] + (blue * 255 - source[index + 2]) * strength;
       output[index + 3] = source[index + 3];
     }
-    // Pause only after real work, since every timer adds delay to small live frames.
-    if (y % 16 === 0 && performance.now() - lastPause > 24) {
-      await yieldToBrowser();
-      lastPause = performance.now();
-    }
+    if (y % 16 === 0) await pace();
   }
 
   if (params.dust)

@@ -1,26 +1,17 @@
-import { boothCopy } from '@/data/data';
+const formatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
 
-export function formatPhotoDate(date = new Date()) {
-  return new Intl.DateTimeFormat(boothCopy.dateLocale, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-    .format(date)
-    .toUpperCase();
+/** Today in the visitor's time zone, in the YYYY-MM-DD form used by date inputs. */
+export function getToday(now = new Date()) {
+  const two = (value) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
-export function getTodayDateInputValue() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-export function formatDateInputValue(value) {
-  if (!value) return formatPhotoDate();
-  const [year, month, day] = value.split('-').map(Number);
-  if (!year || !month || !day) return formatPhotoDate();
-  return formatPhotoDate(new Date(year, month - 1, day));
+/** Turns YYYY-MM-DD into the text printed on the photo, such as DEC 24, 2026. */
+export function formatPrintDate(value) {
+  const [year, month, day] = (value || getToday()).split('-').map(Number);
+  return formatter.format(new Date(year, month - 1, day)).toUpperCase();
 }

@@ -1,18 +1,22 @@
+import { site } from '@/config/site';
+
 export default function manifest() {
   return {
     id: '/',
-    name: 'BlinkBox Photo Booth',
-    short_name: 'BlinkBox',
-    description: 'Make vintage photo prints and strips on your device.',
+    name: `${site.name} Photo Booth`,
+    short_name: site.name,
+    description: site.description,
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#f4f0e8',
-    theme_color: '#f4f0e8',
-    orientation: 'portrait-primary',
+    orientation: 'any',
+    background_color: '#ffb0d8',
+    theme_color: site.themeColor,
+    categories: ['photo', 'entertainment'],
     icons: [
-      { src: '/icon-192.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
-      { src: '/icon-512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+      { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   };
 }

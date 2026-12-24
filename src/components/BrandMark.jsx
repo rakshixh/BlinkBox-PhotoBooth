@@ -1,17 +1,19 @@
-import styles from './BrandMark.module.scss';
-
-export default function BrandMark() {
+/** The BlinkBox mark: a photo print with a camera flash. Keep in step with src/app/icon.svg. */
+export default function BrandMark({ size = 40 }) {
   return (
-    <svg className={styles.mark} viewBox="0 0 40 40" fill="none" aria-hidden="true">
-      <path className={styles.echo} d="M14 4.5h15a3 3 0 0 1 3 3v20" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="4" y="4" width="56" height="56" rx="15" fill="#ff4a2e" />
+      <g transform="rotate(-7 32 33)">
+        <rect x="17" y="11" width="30" height="42" rx="3" fill="#fff" />
+        <rect x="21" y="15" width="22" height="25" rx="1.5" fill="#1c1026" />
+      </g>
       <path
-        className={styles.frame}
-        d="M8 8.5h17a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-20a3 3 0 0 1 3-3Z"
+        d="M34 13 21 34h9l-3 15 16-22h-9.5l4-14z"
+        fill="#ffd92e"
+        stroke="#1c1026"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
       />
-      <path className={styles.viewfinder} d="M9.5 12h14v13h-14z" />
-      <path className={styles.flash} d="m18.5 12.5-5.1 8h4.3l-1.2 6.1 7.2-9.2h-4.5l2.1-4.9z" />
-      <circle className={styles.status} cx="29.5" cy="9" r="2.2" />
-      <path className={styles.captionLine} d="M10 29h7m3 0h3" />
     </svg>
   );
 }

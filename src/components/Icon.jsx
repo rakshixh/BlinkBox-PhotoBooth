@@ -1,101 +1,26 @@
-export default function Icon({ name, size = 18 }) {
-  if (name === 'github') {
-    return (
-      <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 .9C5.8.9.8 5.9.8 12.1c0 4.9 3.2 9.1 7.6 10.6.6.1.8-.3.8-.6V20c-3.1.7-3.8-1.5-3.8-1.5-.5-1.3-1.2-1.7-1.2-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.5-.3-5.1-1.2-5.1-5.5 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.4.1-3 0 0 .9-.3 3.1 1.1a10.3 10.3 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.5.2 2.7.1 3 .7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.2-5.1 5.5.4.3.7.9.7 1.8v2.7c0 .3.2.7.8.6 4.4-1.5 7.6-5.7 7.6-10.6C23.2 5.9 18.2.9 12 .9Z" />
-      </svg>
-    );
-  }
+const paths = {
+  layout: 'M4 4h7v16H4zM15 4h5v7h-5zM15 15h5v5h-5z',
+  photos: 'M3 6h14v14H3zM7 6V3h14v14h-4M3 16l4-4 4 4 2-2 4 4',
+  looks: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z',
+  print: 'M5 3h14v18H5zM8 6h8v8H8zM8 17.5h8',
+  upload: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
+  camera: 'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  save: 'M12 4v12M7 11l5 5 5-5M4 20h16',
+  share: 'M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v9h14v-9',
+  dice: 'M4 4h16v16H4zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',
+  up: 'M12 20V5M6 11l6-6 6 6',
+  down: 'M12 4v15M6 13l6 6 6-6',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  check: 'm5 12.5 4.5 4.5L19 7',
+  close: 'M6 6l12 12M18 6 6 18',
+  trash: 'M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5',
+  replace: 'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
+  install: 'M7 2h10v20H7zM12 7v7M9 11.5l3 3 3-3',
+};
 
-  const paths = {
-    upload: (
-      <>
-        <path d="M12 16V4" />
-        <path d="m7 9 5-5 5 5" />
-        <path d="M5 15v4h14v-4" />
-      </>
-    ),
-    camera: (
-      <>
-        <path d="M4 7h3l1.5-2h7L17 7h3v12H4z" />
-        <circle cx="12" cy="13" r="3.5" />
-      </>
-    ),
-    download: (
-      <>
-        <path d="M12 4v12" />
-        <path d="m7 11 5 5 5-5" />
-        <path d="M5 20h14" />
-      </>
-    ),
-    share: (
-      <>
-        <path d="M12 15V3" />
-        <path d="m7 8 5-5 5 5" />
-        <path d="M5 12v8h14v-8" />
-      </>
-    ),
-    dice: (
-      <>
-        <rect x="4.5" y="4.5" width="15" height="15" rx="2" />
-        <circle cx="8" cy="8" r="0.7" fill="currentColor" stroke="none" />
-        <circle cx="16" cy="8" r="0.7" fill="currentColor" stroke="none" />
-        <circle cx="12" cy="12" r="0.7" fill="currentColor" stroke="none" />
-        <circle cx="8" cy="16" r="0.7" fill="currentColor" stroke="none" />
-        <circle cx="16" cy="16" r="0.7" fill="currentColor" stroke="none" />
-      </>
-    ),
-    arrowUp: <path d="m6 14 6-6 6 6" />,
-    arrowDown: <path d="m6 10 6 6 6-6" />,
-    check: <path d="m5 12 4 4L19 6" />,
-    close: <path d="m6 6 12 12M18 6 6 18" />,
-    photo: (
-      <>
-        <rect x="3.5" y="4.5" width="17" height="15" rx="1" />
-        <circle cx="9" cy="10" r="1.5" />
-        <path d="m5 17 5-5 3 3 2-2 4 4" />
-      </>
-    ),
-    polaroid: (
-      <>
-        <rect x="4" y="3" width="16" height="18" rx="1" />
-        <rect x="6.5" y="5.5" width="11" height="10" />
-        <path d="M8 18h8" />
-      </>
-    ),
-    strip: (
-      <>
-        <rect x="6" y="3" width="12" height="18" rx="1" />
-        <path d="M8.5 5.5h7v3h-7zm0 5h7v3h-7zm0 5h7v3h-7z" />
-      </>
-    ),
-    strip4: (
-      <>
-        <rect x="6" y="3" width="12" height="18" rx="1" />
-        <path d="M8.5 4.5h7v2.5h-7zm0 4h7V11h-7zm0 4h7V15h-7zm0 4h7V19h-7z" />
-      </>
-    ),
-    mini: (
-      <>
-        <rect x="5" y="3" width="14" height="18" rx="1" />
-        <rect x="7" y="5" width="10" height="11" />
-        <path d="M8 18h8" />
-      </>
-    ),
-    story: (
-      <>
-        <rect x="5" y="2.5" width="14" height="19" rx="2" />
-        <path d="M8 7h8M8 11h8M8 15h5" />
-      </>
-    ),
-    lock: (
-      <>
-        <rect x="5" y="10" width="14" height="11" rx="2" />
-        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-        <path d="M12 14v3" />
-      </>
-    ),
-  };
+export default function Icon({ name, size = 20 }) {
   return (
     <svg
       aria-hidden="true"
@@ -104,11 +29,11 @@ export default function Icon({ name, size = 18 }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="2.4"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {paths[name]}
+      <path d={paths[name]} />
     </svg>
   );
 }

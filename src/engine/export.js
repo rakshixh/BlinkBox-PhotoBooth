@@ -1,21 +1,21 @@
-import { boothCopy } from '@/data/data';
-import { composeKeepsake } from '@/lib/booth/compose';
+import { composePrint } from './compose.js';
 
-export async function exportKeepsake(options) {
-  const canvas = await composeKeepsake({ ...options, scale: 1 });
-  const blob =
-    typeof canvas.convertToBlob === 'function'
-      ? await canvas.convertToBlob({
-          type: boothCopy.exportMimeType,
-          quality: boothCopy.exportQuality,
-        })
-      : await new Promise((resolve, reject) => {
-          canvas.toBlob(
-            (result) => (result ? resolve(result) : reject(new Error('JPEG export failed'))),
-            boothCopy.exportMimeType,
-            boothCopy.exportQuality,
-          );
-        });
-  if (!blob) throw new Error('JPEG export failed');
-  return blob;
+const JPEG_QUALITY = 0.92;
+
+/** Renders the print at full size and returns it as a JPEG blob. */
+export async function exportPrint(print) {
+  const canvas = await composePrint({ ...print, scale: 1, quality: 'export' });
+  try {
+    return await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('The JPEG could not be made.'))),
+        'image/jpeg',
+        JPEG_QUALITY,
+      );
+    });
+  } finally {
+    // Safari holds on to canvas memory until the canvas is resized.
+    canvas.width = 1;
+    canvas.height = 1;
+  }
 }

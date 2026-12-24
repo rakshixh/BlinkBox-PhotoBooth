@@ -1,194 +1,108 @@
-import { getImageSize, releaseDecodedImage, renderPhotoLookInWorker } from './renderCore.js';
-import { shouldUseLookWorker } from './renderPolicy.js';
+import { developPhoto, releasePhoto } from './photo.js';
 
-export { getImageSize };
+/*
+ * Develops photos in a background worker so the interface stays smooth. Browsers without worker
+ * canvas support use the same code on the main thread.
+ */
 
-const renderedPhotos = new Map();
-const MAX_RENDERED_PHOTOS = 8;
-let renderWorker;
-let nextWorkerRequestId = 1;
-const workerRequests = new Map();
+const MAX_CACHED = 12;
+const cache = new Map();
+const pending = new Map();
+let worker;
+let workerFailed = false;
+let nextId = 1;
 
-export function releaseImageSource(source) {
-  releaseDecodedImage(source);
-  for (const [key, canvas] of renderedPhotos) {
-    if (key.startsWith(`${source}|`)) {
-      renderedPhotos.delete(key);
-      disposeRendered(canvas);
+function failWorker() {
+  workerFailed = true;
+  worker?.terminate();
+  worker = undefined;
+  pending.forEach(({ reject }) => reject(new Error('The photo worker stopped.')));
+  pending.clear();
+}
+
+function getWorker() {
+  if (workerFailed || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined')
+    return null;
+  if (worker) return worker;
+  try {
+    worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  } catch {
+    workerFailed = true;
+    return null;
+  }
+  worker.addEventListener('message', ({ data }) => {
+    const request = pending.get(data.id);
+    pending.delete(data.id);
+    if (!request) data.bitmap?.close();
+    else if (data.error) request.reject(new Error(data.error));
+    else request.resolve(data.bitmap);
+  });
+  worker.addEventListener('error', failWorker);
+  return worker;
+}
+
+/** Starts the worker early so the first photo appears sooner and its file is cached offline. */
+export const warmUp = () => void getWorker();
+
+function send({ look, isBackground = false, ...options }) {
+  const target = getWorker();
+  const id = nextId;
+  nextId += 1;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    target.postMessage(
+      { id, isBackground, options: { ...options, lookId: look.id } },
+      options.bitmap ? [options.bitmap] : [],
+    );
+  });
+}
+
+async function develop(options) {
+  if (getWorker()) {
+    try {
+      return await send(options);
+    } catch (error) {
+      // A camera frame was handed to the worker, so only stored photos can be retried here.
+      if (options.bitmap) throw error;
     }
   }
-}
-export function createRenderKey(
-  source,
-  look,
-  width,
-  height,
-  crop,
-  seed,
-  intensity,
-  mirror,
-  designWidth,
-  maxEdge,
-) {
-  return [
-    source,
-    look?.id ?? 'original',
-    width,
-    height,
-    designWidth,
-    maxEdge,
-    crop?.offsetX ?? 0,
-    crop?.offsetY ?? 0,
-    crop?.zoom ?? 1,
-    seed,
-    intensity,
-    mirror ? 'mirror' : 'normal',
-  ].join('|');
+  return developPhoto(options);
 }
 
-export async function renderPhotoLook(options) {
-  const {
+/** Develops a stored photo, reusing recent results so caption edits do not repeat the work. */
+export async function renderPhoto(options) {
+  const { source, look, crop = {}, quality = 'preview' } = options;
+  if (quality === 'export') return develop(options);
+  const key = [
     source,
-    look,
-    width,
-    height,
-    crop,
-    seed = 1,
-    intensity = 1,
-    mirror = false,
-    designWidth = width,
-    maxEdge = 4096,
-  } = options;
-  const safeWidth = Math.max(1, Math.round(width));
-  const safeHeight = Math.max(1, Math.round(height));
-  const key = createRenderKey(
-    source,
-    look,
-    safeWidth,
-    safeHeight,
-    crop,
-    seed,
-    intensity,
-    mirror,
-    designWidth,
-    maxEdge,
-  );
-  const shouldUseWorker = shouldUseLookWorker(safeWidth, safeHeight);
-  if (renderedPhotos.has(key)) {
-    const cached = renderedPhotos.get(key);
-    renderedPhotos.delete(key);
-    renderedPhotos.set(key, cached);
+    look.id,
+    look.params ? options.intensity : '',
+    look.params ? options.seed : '',
+    options.width,
+    options.height,
+    crop.offsetX ?? 0,
+    crop.offsetY ?? 0,
+    crop.zoom ?? 1,
+  ].join('|');
+  const cached = cache.get(key);
+  if (cached) {
+    cache.delete(key);
+    cache.set(key, cached);
     return cached;
   }
-  if (
-    shouldUseWorker &&
-    typeof window !== 'undefined' &&
-    typeof Worker === 'function' &&
-    typeof OffscreenCanvas !== 'undefined'
-  ) {
-    try {
-      return cacheRenderedPhoto(key, await renderInWorker(options));
-    } catch {
-      // Older Safari builds may expose OffscreenCanvas without worker WebGL support.
-    }
-  }
-  return cacheRenderedPhoto(key, await renderPhotoLookInWorker(options));
+  const image = await develop(options);
+  cache.set(key, image);
+  if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value);
+  return image;
 }
 
-export async function renderLiveLook({
-  video,
-  look,
-  width = 640,
-  height = 480,
-  intensity = 1,
-  mirror = true,
-}) {
-  if (!video?.videoWidth || !video?.videoHeight || typeof createImageBitmap !== 'function')
-    return null;
-  let sourceBitmap = await createImageBitmap(video);
-  const options = {
-    source: 'live-camera',
-    sourceBitmap,
-    look,
-    width,
-    height,
-    intensity,
-    mirror,
-    seed: 1,
-    designWidth: width,
-  };
-  if (
-    shouldUseLookWorker(width, height) &&
-    typeof window !== 'undefined' &&
-    typeof Worker === 'function' &&
-    typeof OffscreenCanvas !== 'undefined'
-  ) {
-    try {
-      return await renderInWorker(options);
-    } catch {
-      // A fresh frame is needed if the previous one was transferred to a worker.
-      sourceBitmap.close?.();
-      sourceBitmap = await createImageBitmap(video);
-      options.sourceBitmap = sourceBitmap;
-    }
-  }
-  try {
-    const canvas = await renderPhotoLookInWorker(options);
-    return await createImageBitmap(canvas);
-  } finally {
-    sourceBitmap.close?.();
-  }
-}
+export const renderThumbnail = (options) => develop({ ...options, isBackground: true });
 
-function cacheRenderedPhoto(key, canvas) {
-  renderedPhotos.set(key, canvas);
-  while (renderedPhotos.size > MAX_RENDERED_PHOTOS) {
-    const [oldestKey, oldestCanvas] = renderedPhotos.entries().next().value;
-    renderedPhotos.delete(oldestKey);
-    disposeRendered(oldestCanvas);
-  }
-  return canvas;
-}
+/** Develops one camera frame. The bitmap is consumed. */
+export const renderCameraFrame = (options) => develop({ ...options, source: null });
 
-function disposeRendered(canvas) {
-  if (typeof canvas.close === 'function') canvas.close();
-  else if ('width' in canvas && 'height' in canvas) {
-    canvas.width = 1;
-    canvas.height = 1;
-  }
-}
-
-function renderInWorker(options) {
-  if (!renderWorker) {
-    renderWorker = new Worker(new URL('./lookWorker.js', import.meta.url), { type: 'module' });
-    renderWorker.addEventListener('message', ({ data }) => {
-      const request = workerRequests.get(data.id);
-      if (!request) {
-        data.bitmap?.close?.();
-        return;
-      }
-      workerRequests.delete(data.id);
-      if (data.error) request.reject(new Error(data.error));
-      else request.resolve(data.bitmap);
-    });
-    renderWorker.addEventListener('error', (event) => {
-      renderWorker?.terminate();
-      renderWorker = undefined;
-      workerRequests.forEach(({ reject }) =>
-        reject(event.error ?? new Error('Film renderer worker failed')),
-      );
-      workerRequests.clear();
-    });
-  }
-  const id = nextWorkerRequestId++;
-  return new Promise((resolve, reject) => {
-    workerRequests.set(id, { resolve, reject });
-    try {
-      const transfer = options.sourceBitmap ? [options.sourceBitmap] : [];
-      renderWorker.postMessage({ id, options }, transfer);
-    } catch (error) {
-      workerRequests.delete(id);
-      reject(error);
-    }
-  });
+export function forgetPhoto(source) {
+  releasePhoto(source);
+  worker?.postMessage({ release: source });
+  for (const key of cache.keys()) if (key.startsWith(`${source}|`)) cache.delete(key);
 }

@@ -1,118 +1,91 @@
+import { get2dContext, makeCanvas } from '../canvas.js';
 import { renderFilmImageData } from './film.js';
 import { renderLookImageData } from './monochrome.js';
-import { getLookProcessingSize, MAX_LOOK_PROCESSING_EDGE } from './renderPolicy.js';
 
-const decodedImages = new Map();
-const MAX_DECODED_IMAGES = 8;
+const PREVIEW_EDGE = 1600;
+const EXPORT_EDGE = 4096;
+const MAX_PREVIEWS = 6;
+const previews = new Map();
+let lastExport = null;
 
-function makeCanvas(width, height) {
-  if (typeof document !== 'undefined') {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    return canvas;
-  }
-  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(width, height);
-  throw new Error('Canvas rendering is unavailable in this browser.');
-}
-const get2dContext = (canvas) => {
+async function decode(source) {
+  const blob = await (await fetch(source)).blob();
   try {
-    return canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' }) ?? canvas.getContext('2d');
-  } catch {
-    return canvas.getContext('2d');
-  }
-};
-
-async function decodeImage(source) {
-  if (decodedImages.has(source)) {
-    const cached = decodedImages.get(source);
-    decodedImages.delete(source);
-    decodedImages.set(source, cached);
-    return cached;
-  }
-
-  let image;
-  if (typeof createImageBitmap === 'function') {
-    try {
-      const response = await fetch(source);
-      if (!response.ok) throw new Error('The photo could not be loaded.');
-      image = await createImageBitmap(await response.blob(), { imageOrientation: 'from-image' });
-    } catch {
-      image = undefined;
-    }
-  }
-
-  if (!image && typeof Image !== 'undefined') {
-    image = new Image();
-    image.decoding = 'async';
+    return await createImageBitmap(blob, { imageOrientation: 'from-image' });
+  } catch (error) {
+    if (typeof Image === 'undefined') throw error;
+    const image = new Image();
     image.src = source;
-    if (typeof image.decode === 'function') await image.decode();
-    else
-      await new Promise((resolve, reject) => {
-        image.onload = resolve;
-        image.onerror = reject;
-      });
+    await image.decode();
+    return image;
   }
-  if (!image) throw new Error('This browser could not decode the photo.');
+}
 
-  decodedImages.set(source, image);
-  while (decodedImages.size > MAX_DECODED_IMAGES) {
-    const [oldestSource, oldestImage] = decodedImages.entries().next().value;
-    decodedImages.delete(oldestSource);
-    oldestImage.close?.();
+/** Decodes a photo and shrinks it, so a 48-megapixel original is never kept in memory. */
+async function loadAtEdge(source, edge) {
+  const image = await decode(source);
+  const sourceWidth = image.naturalWidth || image.width;
+  const sourceHeight = image.naturalHeight || image.height;
+  const scale = Math.min(1, edge / Math.max(sourceWidth, sourceHeight));
+  if (scale === 1) return image;
+  const width = Math.max(1, Math.round(sourceWidth * scale));
+  const height = Math.max(1, Math.round(sourceHeight * scale));
+  const canvas = makeCanvas(width, height);
+  get2dContext(canvas).drawImage(image, 0, 0, width, height);
+  image.close?.();
+  return canvas;
+}
+
+function loadPhoto(source, quality) {
+  if (quality === 'export') {
+    if (lastExport?.source !== source) {
+      releaseExport();
+      lastExport = { source, image: loadAtEdge(source, EXPORT_EDGE) };
+    }
+    return lastExport.image;
   }
+  const known = previews.get(source);
+  const image = known ?? loadAtEdge(source, PREVIEW_EDGE);
+  previews.delete(source);
+  previews.set(source, image);
+  if (!known) image.catch(() => previews.delete(source));
+  if (previews.size > MAX_PREVIEWS) releasePhoto(previews.keys().next().value);
   return image;
 }
 
-export async function getImageSize(source) {
-  const image = await decodeImage(source);
-  return { width: image.width ?? image.naturalWidth, height: image.height ?? image.naturalHeight };
+const close = (image) => image.then((bitmap) => bitmap.close?.()).catch(() => {});
+
+function releaseExport() {
+  if (lastExport) close(lastExport.image);
+  lastExport = null;
 }
 
-export function releaseDecodedImage(source) {
-  decodedImages.get(source)?.close?.();
-  decodedImages.delete(source);
+export function releasePhoto(source) {
+  const preview = previews.get(source);
+  previews.delete(source);
+  if (preview) close(preview);
+  if (lastExport?.source === source) releaseExport();
 }
 
-function sourceRect(image, width, height, crop = {}) {
-  const sourceWidth = image.width ?? image.naturalWidth;
-  const sourceHeight = image.height ?? image.naturalHeight;
-  const targetRatio = width / height;
-  const sourceRatio = sourceWidth / sourceHeight;
-  const zoom = Math.max(1, Number(crop.zoom) || 1);
-  let rectWidth = sourceWidth;
-  let rectHeight = sourceHeight;
-  if (sourceRatio > targetRatio) rectWidth = sourceHeight * targetRatio;
-  else rectHeight = sourceWidth / targetRatio;
-  rectWidth /= zoom;
-  rectHeight /= zoom;
-
-  const availableX = Math.max(0, sourceWidth - rectWidth);
-  const availableY = Math.max(0, sourceHeight - rectHeight);
-  const offsetX = Math.min(1, Math.max(-1, Number(crop.offsetX) || 0));
-  const offsetY = Math.min(1, Math.max(-1, Number(crop.offsetY) || 0));
-  const x = Math.min(
-    sourceWidth - rectWidth / 2,
-    Math.max(rectWidth / 2, sourceWidth / 2 - (availableX * offsetX) / 2),
-  );
-  const y = Math.min(
-    sourceHeight - rectHeight / 2,
-    Math.max(rectHeight / 2, sourceHeight / 2 - (availableY * offsetY) / 2),
-  );
-  return { x: x - rectWidth / 2, y: y - rectHeight / 2, width: rectWidth, height: rectHeight };
+/** The part of the photo that fills a frame after zooming and repositioning. */
+export function getCropRect(sourceWidth, sourceHeight, width, height, crop = {}) {
+  const zoom = Math.max(1, crop.zoom ?? 1);
+  const cover = Math.min(sourceWidth / width, sourceHeight / height) / zoom;
+  const cropWidth = width * cover;
+  const cropHeight = height * cover;
+  const place = (free, offset = 0) => (free / 2) * (1 - Math.min(1, Math.max(-1, offset)));
+  return {
+    x: place(sourceWidth - cropWidth, crop.offsetX),
+    y: place(sourceHeight - cropHeight, crop.offsetY),
+    width: cropWidth,
+    height: cropHeight,
+  };
 }
 
-function releaseCanvas(canvas) {
-  if (typeof canvas.close === 'function') canvas.close();
-  else {
-    canvas.width = 1;
-    canvas.height = 1;
-  }
-}
-
-export async function renderPhotoLookInWorker({
+/** Crops a photo, develops its look, and returns a canvas of the requested size. */
+export async function developPhoto({
   source,
-  sourceBitmap,
+  bitmap,
   look,
   width,
   height,
@@ -121,62 +94,29 @@ export async function renderPhotoLookInWorker({
   intensity = 1,
   mirror = false,
   designWidth = width,
-  maxEdge = MAX_LOOK_PROCESSING_EDGE,
+  quality = 'preview',
 }) {
-  const {
-    outputWidth,
-    outputHeight,
-    width: processingWidth,
-    height: processingHeight,
-  } = getLookProcessingSize(width, height, maxEdge);
-  const image = sourceBitmap ?? (await decodeImage(source));
-  const workingCanvas = makeCanvas(processingWidth, processingHeight);
-  const context = get2dContext(workingCanvas);
-  if (!context) throw new Error('This browser could not prepare the photo canvas.');
-  context.imageSmoothingEnabled = true;
-  context.imageSmoothingQuality = 'high';
-  const rect = sourceRect(image, processingWidth, processingHeight, crop);
-  context.save();
+  const image = bitmap ?? (await loadPhoto(source, quality));
+  const canvas = makeCanvas(width, height);
+  const context = get2dContext(canvas);
+  const rect = getCropRect(
+    image.naturalWidth || image.width,
+    image.naturalHeight || image.height,
+    width,
+    height,
+    crop,
+  );
   if (mirror) {
-    context.translate(processingWidth, 0);
+    context.translate(width, 0);
     context.scale(-1, 1);
   }
-  context.drawImage(
-    image,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    0,
-    0,
-    processingWidth,
-    processingHeight,
-  );
-  context.restore();
-
+  context.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
   if (look?.params && intensity > 0) {
-    const pixels = context.getImageData(0, 0, processingWidth, processingHeight);
-    const renderPixels = look.renderer === 'film' ? renderFilmImageData : renderLookImageData;
-    const rendered = await renderPixels(pixels, {
-      look,
-      intensity,
-      seed,
-      designWidth: Math.max(1, designWidth),
-    });
-    pixels.data.set(rendered.data);
+    const pixels = context.getImageData(0, 0, width, height);
+    const render = look.renderer === 'film' ? renderFilmImageData : renderLookImageData;
+    const developed = await render(pixels, { look, intensity, seed, designWidth });
+    pixels.data.set(developed.data);
     context.putImageData(pixels, 0, 0);
   }
-
-  if (processingWidth === outputWidth && processingHeight === outputHeight) return workingCanvas;
-  const outputCanvas = makeCanvas(outputWidth, outputHeight);
-  const outputContext = get2dContext(outputCanvas);
-  if (!outputContext) {
-    releaseCanvas(workingCanvas);
-    throw new Error('This browser could not finish resizing the photo.');
-  }
-  outputContext.imageSmoothingEnabled = true;
-  outputContext.imageSmoothingQuality = 'high';
-  outputContext.drawImage(workingCanvas, 0, 0, outputWidth, outputHeight);
-  releaseCanvas(workingCanvas);
-  return outputCanvas;
+  return canvas;
 }

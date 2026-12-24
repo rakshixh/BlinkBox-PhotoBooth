@@ -1,8 +1,10 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'BlinkBox Photo Booth, vintage photo keepsakes made on your device';
+export const alt = 'BlinkBox, a vintage photobooth in your browser';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
+
+const INK = '#1c1026';
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -13,70 +15,34 @@ export default function OpenGraphImage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '72px 88px',
-        color: '#282621',
-        background: '#f4f0e8',
-        fontFamily: 'Georgia, serif',
+        padding: '0 120px 0 88px',
+        color: INK,
+        background: '#ffb0d8',
       }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 650 }}>
-        <div style={{ color: '#b9543c', fontSize: 22, letterSpacing: 4, marginBottom: 28 }}>
-          YOUR LITTLE MEMORY MACHINE
-        </div>
-        <div style={{ fontSize: 76, fontWeight: 600, lineHeight: 1.04 }}>One blink.</div>
-        <div style={{ color: '#b9543c', fontSize: 76, fontStyle: 'italic', lineHeight: 1.04 }}>
-          A forever thing.
-        </div>
-        <div
-          style={{ color: '#6d685e', fontFamily: 'Arial, sans-serif', fontSize: 24, marginTop: 32 }}
-        >
-          Make vintage photo keepsakes on your device.
-        </div>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ fontSize: 132, fontWeight: 700, letterSpacing: -5 }}>BlinkBox</div>
+        <div style={{ fontSize: 42, marginTop: 12 }}>Vintage photobooth, in your browser</div>
       </div>
       <div
         style={{
-          width: 250,
-          height: 480,
+          width: 210,
+          height: 520,
           display: 'flex',
           flexDirection: 'column',
-          gap: 14,
-          padding: 18,
-          background: '#fffdf8',
-          border: '1px solid #d8d0c1',
-          boxShadow: '0 15px 32px rgba(53,45,35,.18)',
-          transform: 'rotate(3deg)',
+          gap: 12,
+          padding: '14px 14px 52px',
+          background: '#fff',
+          border: `5px solid ${INK}`,
+          boxShadow: `14px 16px 0 ${INK}`,
+          transform: 'rotate(5deg)',
         }}
       >
-        {['#c58361', '#687b70', '#bd8d62'].map((color, index) => (
-          <div
-            key={index}
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#f4e9d4',
-              background: `linear-gradient(135deg, ${color}, #d9b18b 55%, #707c69)`,
-              fontSize: 42,
-              fontStyle: 'italic',
-            }}
-          >
-            BX
-          </div>
+        {['#ff4a2e', '#ffd92e', '#2c3bff'].map((color) => (
+          <div key={color} style={{ flex: 1, display: 'flex', background: color }} />
         ))}
-        <div
-          style={{
-            height: 20,
-            display: 'flex',
-            justifyContent: 'center',
-            color: '#756a5e',
-            fontSize: 13,
-          }}
-        >
-          BLINKBOX · MEMORY NO. 01
-        </div>
       </div>
     </div>,
-    { ...size },
+    size,
   );
 }

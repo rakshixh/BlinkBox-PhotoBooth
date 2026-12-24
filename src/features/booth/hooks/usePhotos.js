@@ -1,413 +1,128 @@
-'use client';
-
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { boothCopy, getRequiredPhotoCount } from '@/data/data';
+import { MAX_PHOTOS } from '@/config/prints';
+import { forgetPhoto } from '@/engine/looks/client';
 
-const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+const IMAGE_NAME = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i;
+const HEIC = /hei[cf]/i;
+const EMPTY = Array.from({ length: MAX_PHOTOS }, () => null);
 
-function isHeic(file) {
-  return /\.(heic|heif)$/i.test(file.name) || /image\/(heic|heif)/i.test(file.type);
-}
-
-function isImageFile(file) {
-  return (
-    /^image\/(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.type) ||
-    /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name)
-  );
-}
-
-async function canDecodeImage(file) {
-  if (typeof createImageBitmap === 'function') {
-    try {
-      const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      image.close?.();
-      return true;
-    } catch {
-      // Some browsers expose createImageBitmap without supporting orientation options.
-    }
-  }
-  const url = URL.createObjectURL(file);
-  try {
+/** Reads a photo's size without keeping the decoded image. */
+function openPhoto(blob) {
+  const url = URL.createObjectURL(blob);
+  return new Promise((resolve, reject) => {
     const image = new Image();
+    image.onload = () =>
+      resolve({ url, width: image.naturalWidth, height: image.naturalHeight, crop: {} });
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('This photo could not be opened.'));
+    };
     image.src = url;
-    if (image.decode) await image.decode();
-    else
-      await new Promise((resolve, reject) => {
-        image.onload = resolve;
-        image.onerror = reject;
-      });
-    return true;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  });
 }
 
-export function usePhotoBoothSession({ format, onFormatChange, storyFormat = 'polaroid' }) {
-  const [mode, setMode] = useState('upload');
-  const [images, setImages] = useState([]);
-  const [activeIndex, setActiveIndex] = useState(null);
-  const [cameraReady, setCameraReady] = useState(false);
-  const [cameraError, setCameraError] = useState('');
-  const [uploadError, setUploadError] = useState('');
-  const [countdown, setCountdown] = useState(null);
-  const [countdownDuration, setCountdownDuration] = useState(3);
-  const [busy, setBusy] = useState(false);
-  const [cameraFacing, setCameraFacing] = useState('user');
-  const [cameraCount, setCameraCount] = useState(1);
-  const [mirrorCamera, setMirrorCamera] = useState(true);
-  const [flashActive, setFlashActive] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const videoRef = useRef(null);
-  const streamRef = useRef(null);
-  const cameraRequestRef = useRef(0);
-  const imageUrlsRef = useRef(new Set());
-  const imagesRef = useRef(images);
-  imagesRef.current = images;
+function release(photo) {
+  if (!photo) return;
+  forgetPhoto(photo.url);
+  URL.revokeObjectURL(photo.url);
+}
 
-  const createImageUrl = useCallback((blob) => {
-    const url = URL.createObjectURL(blob);
-    imageUrlsRef.current.add(url);
-    return url;
-  }, []);
+/**
+ * Holds the photos for the current print. All four slots are kept when a smaller print is chosen,
+ * so switching back never loses a photo.
+ */
+export function usePhotos(count, onMessage) {
+  const [slots, setSlots] = useState(EMPTY);
+  const slotsRef = useRef(EMPTY);
 
-  const releaseUnusedImages = useCallback((nextImages) => {
-    const inUse = new Set(nextImages);
-    imageUrlsRef.current.forEach((url) => {
-      if (!inUse.has(url)) {
-        URL.revokeObjectURL(url);
-        imageUrlsRef.current.delete(url);
-      }
+  const commit = useCallback((next) => {
+    slotsRef.current.forEach((photo) => {
+      if (photo && !next.some((other) => other?.url === photo.url)) release(photo);
     });
-  }, []);
-
-  const stopCamera = useCallback(() => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    setCameraReady(false);
-  }, []);
-
-  const changeFormat = useCallback(
-    (nextFormat) => {
-      if (nextFormat === format) return;
-      const required = getRequiredPhotoCount(nextFormat, storyFormat);
-      const retained = imagesRef.current.slice(0, required);
-      setImages(retained);
-      releaseUnusedImages(retained);
-      setActiveIndex(null);
-      setUploadError('');
-      setCameraError('');
-      onFormatChange(nextFormat);
-    },
-    [format, onFormatChange, releaseUnusedImages, storyFormat],
-  );
-
-  const changeStoryFormat = useCallback(
-    (nextStoryFormat) => {
-      const required = getRequiredPhotoCount('story', nextStoryFormat);
-      const retained = imagesRef.current.slice(0, required);
-      setImages(retained);
-      imagesRef.current = retained;
-      releaseUnusedImages(retained);
-      setActiveIndex(null);
-      setUploadError('');
-    },
-    [releaseUnusedImages],
-  );
-
-  const startCamera = useCallback(
-    async (facing = cameraFacing) => {
-      const requestId = ++cameraRequestRef.current;
-      setCameraError('');
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setCameraError(boothCopy.cameraUnavailable);
-        return;
-      }
-
-      stopCamera();
-      const resolutions = [
-        { width: { ideal: 1920 }, height: { ideal: 1080 } },
-        { width: { ideal: 1440 }, height: { ideal: 1080 } },
-      ];
-      let stream;
-      let lastError;
-      for (const resolution of resolutions) {
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: facing }, ...resolution },
-            audio: false,
-          });
-          break;
-        } catch (error) {
-          lastError = error;
-        }
-      }
-      if (!stream) {
-        if (requestId === cameraRequestRef.current) setCameraError(boothCopy.cameraDenied);
-        return;
-      }
-      if (requestId !== cameraRequestRef.current) {
-        stream.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      streamRef.current = stream;
-      const settings = stream.getVideoTracks()[0]?.getSettings?.();
-      if (process.env.NODE_ENV !== 'production' && settings)
-        console.debug('BlinkBox camera settings', settings);
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        try {
-          await videoRef.current.play();
-        } catch {
-          if (requestId === cameraRequestRef.current) setCameraError(boothCopy.cameraDenied);
-          return;
-        }
-      }
-      setCameraFacing(facing);
-      setCameraReady(true);
-      try {
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        setCameraCount(devices.filter((device) => device.kind === 'videoinput').length);
-      } catch {
-        setCameraCount(1);
-      }
-      void lastError;
-    },
-    [cameraFacing, stopCamera],
-  );
-
-  const changeMode = useCallback(
-    (nextMode) => {
-      setMode(nextMode);
-      setCameraError('');
-      setUploadError('');
-      if (nextMode === 'upload') {
-        cameraRequestRef.current += 1;
-        stopCamera();
-        return;
-      }
-      void startCamera(cameraFacing);
-    },
-    [cameraFacing, startCamera, stopCamera],
-  );
-
-  const switchCamera = useCallback(() => {
-    const nextFacing = cameraFacing === 'user' ? 'environment' : 'user';
-    setMirrorCamera(nextFacing === 'user');
-    void startCamera(nextFacing);
-  }, [cameraFacing, startCamera]);
-
-  useEffect(() => {
-    try {
-      setSoundEnabled(window.localStorage.getItem('blinkbox-shutter-sound') === 'on');
-    } catch {
-      setSoundEnabled(false);
-    }
+    slotsRef.current = next;
+    setSlots(next);
   }, []);
 
   useEffect(
     () => () => {
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-      imageUrlsRef.current.forEach(URL.revokeObjectURL);
-      imageUrlsRef.current.clear();
-      cameraRequestRef.current += 1;
+      slotsRef.current.forEach(release);
+      slotsRef.current = EMPTY;
     },
     [],
   );
 
-  const placeFiles = useCallback(
-    async (files, targetIndex = null) => {
-      setUploadError('');
-      const required = getRequiredPhotoCount(format, storyFormat);
-      const acceptedFiles = Array.from(files).slice(0, required);
-      if (acceptedFiles.length === 0) return;
-      if (acceptedFiles.some((file) => !isImageFile(file))) {
-        setUploadError(boothCopy.uploadTypeError);
-        return;
-      }
-
-      const urls = [];
-      for (const file of acceptedFiles) {
-        try {
-          await canDecodeImage(file);
-          urls.push(createImageUrl(file));
-        } catch {
-          urls.forEach((url) => {
-            URL.revokeObjectURL(url);
-            imageUrlsRef.current.delete(url);
-          });
-          if (isHeic(file)) {
-            setUploadError(boothCopy.heicUnsupportedLabel);
-            return;
-          }
-          setUploadError(boothCopy.uploadDecodeError);
-          return;
-        }
-      }
-
-      const nextImages = [...imagesRef.current].slice(0, required);
-      let slot =
-        targetIndex ??
-        (activeIndex !== null ? activeIndex : nextImages.findIndex((image) => !image));
-      if (slot < 0) slot = nextImages.length;
-      urls.forEach((url) => {
-        while (nextImages.length < required) nextImages.push(null);
-        if (slot < required) nextImages[slot] = url;
-        slot += 1;
-      });
-      while (nextImages.length > 0 && !nextImages.at(-1)) nextImages.pop();
-      setImages(nextImages);
-      imagesRef.current = nextImages;
-      releaseUnusedImages(nextImages);
-      setActiveIndex(null);
+  const setPhoto = useCallback(
+    async (index, blob) => {
+      const photo = await openPhoto(blob);
+      commit(slotsRef.current.map((current, slot) => (slot === index ? photo : current)));
     },
-    [activeIndex, createImageUrl, format, releaseUnusedImages, storyFormat],
+    [commit],
   );
 
-  const handleUpload = (event) => {
-    const files = Array.from(event.currentTarget.files ?? []);
-    event.currentTarget.value = '';
-    void placeFiles(files);
-  };
-
-  const handleDropFiles = (files, index = null) => placeFiles(files, index);
-
-  const moveImage = useCallback((from, to) => {
-    const next = [...imagesRef.current];
-    if (to < 0 || to >= next.length || from < 0 || from >= next.length) return;
-    [next[from], next[to]] = [next[to], next[from]];
-    setImages(next);
-    imagesRef.current = next;
-    setActiveIndex(to);
-  }, []);
-
-  const setShutterSound = (enabled) => {
-    setSoundEnabled(enabled);
-    try {
-      window.localStorage.setItem('blinkbox-shutter-sound', enabled ? 'on' : 'off');
-    } catch {
-      // The control remains available for this session when storage is disabled.
-    }
-  };
-
-  const playShutter = () => {
-    if (!soundEnabled) return;
-    try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      const audio = new AudioContextClass();
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      oscillator.type = 'square';
-      oscillator.frequency.value = 1200;
-      gain.gain.setValueAtTime(0.08, audio.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.045);
-      oscillator.connect(gain);
-      gain.connect(audio.destination);
-      oscillator.start();
-      oscillator.stop(audio.currentTime + 0.05);
-      oscillator.onended = () => void audio.close();
-    } catch {
-      // Shutter sound is an optional enhancement.
-    }
-  };
-
-  const captureFrame = () =>
-    new Promise((resolve, reject) => {
-      const video = videoRef.current;
-      if (!video?.videoWidth || !video?.videoHeight) {
-        reject(new Error('Camera is not ready'));
-        return;
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const context = canvas.getContext('2d', { colorSpace: 'srgb' });
-      if (mirrorCamera) {
-        context.translate(canvas.width, 0);
-        context.scale(-1, 1);
-      }
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) reject(new Error('Could not capture photo'));
-          else resolve(createImageUrl(blob));
-        },
-        'image/jpeg',
-        0.94,
+  /** Fills the chosen slot first, then empty slots, then starts over from the first photo. */
+  const addFiles = useCallback(
+    async (fileList, start = null) => {
+      const files = Array.from(fileList);
+      const images = files.filter(
+        (file) => file.type.startsWith('image/') || IMAGE_NAME.test(file.name),
       );
-    });
-
-  const startCapture = async () => {
-    if (!cameraReady || busy) return;
-    setBusy(true);
-    setCameraError('');
-    const required = getRequiredPhotoCount(format, storyFormat);
-    const nextImages = [...imagesRef.current].slice(0, required);
-    let slot = activeIndex ?? nextImages.findIndex((image) => !image);
-    if (slot < 0) slot = 0;
-    try {
-      while (slot < required) {
-        for (let number = countdownDuration; number > 0; number -= 1) {
-          setCountdown(number);
-          await wait(1000);
-        }
-        setCountdown('pose');
-        await wait(300);
-        setFlashActive(true);
-        await wait(35);
-        playShutter();
-        const captured = await captureFrame();
-        setFlashActive(false);
-        nextImages[slot] = captured;
-        const visibleImages = [...nextImages];
-        while (visibleImages.length > 0 && !visibleImages.at(-1)) visibleImages.pop();
-        setImages(visibleImages);
-        imagesRef.current = visibleImages;
-        releaseUnusedImages(visibleImages);
-        setCountdown(null);
-        slot += 1;
-        if (slot < required) await wait(550);
+      if (images.length === 0) {
+        if (files.length > 0) onMessage('That file is not a photo. Try a JPEG, PNG, or WebP.');
+        return false;
       }
-      setActiveIndex(null);
-    } catch {
-      setFlashActive(false);
-      setCameraError(boothCopy.captureFailed);
-    } finally {
-      setCountdown(null);
-      setBusy(false);
-    }
-  };
+      const wanted = images.slice(0, count);
+      const opened = await Promise.allSettled(wanted.map(openPhoto));
+      const photos = opened.flatMap(({ value }) => (value ? [value] : []));
+      const failed = wanted.find((_, index) => opened[index].status === 'rejected');
 
-  const requiredPhotoCount = getRequiredPhotoCount(format, storyFormat);
+      const next = [...slotsRef.current];
+      const all = Array.from({ length: count }, (_, index) => index);
+      const order = [
+        ...(start === null ? [] : [start]),
+        ...all.filter((index) => index !== start && !next[index]),
+        ...all.filter((index) => index !== start && next[index]),
+      ];
+      photos.forEach((photo, index) => {
+        next[order[index]] = photo;
+      });
+      if (photos.length > 0) commit(next);
 
-  return {
-    mode,
-    images,
-    setImages,
-    activeIndex,
-    setActiveIndex,
-    cameraReady,
-    cameraError,
-    uploadError,
-    countdown,
-    countdownDuration,
-    setCountdownDuration,
-    busy,
-    videoRef,
-    cameraFacing,
-    cameraCount,
-    mirrorCamera,
-    setMirrorCamera,
-    flashActive,
-    soundEnabled,
-    setShutterSound,
-    requiredPhotoCount,
-    changeFormat,
-    changeStoryFormat,
-    changeMode,
-    switchCamera,
-    handleUpload,
-    handleDropFiles,
-    moveImage,
-    startCapture,
-  };
+      if (failed)
+        onMessage(
+          HEIC.test(failed.type + failed.name)
+            ? 'This browser can’t open HEIC photos. Export it as a JPEG and try again.'
+            : `${failed.name} could not be opened. Try a JPEG, PNG, or WebP.`,
+        );
+      else if (images.length > count)
+        onMessage(`This print holds ${count}, so the first ${count} were used.`);
+      return photos.length > 0;
+    },
+    [commit, count, onMessage],
+  );
+
+  const setCrop = useCallback(
+    (index, crop) =>
+      commit(
+        slotsRef.current.map((photo, slot) =>
+          photo && slot === index ? { ...photo, crop } : photo,
+        ),
+      ),
+    [commit],
+  );
+
+  const remove = useCallback(
+    (index) => commit(slotsRef.current.map((photo, slot) => (slot === index ? null : photo))),
+    [commit],
+  );
+
+  const swap = useCallback(
+    (from, to) => {
+      const next = [...slotsRef.current];
+      [next[from], next[to]] = [next[to], next[from]];
+      commit(next);
+    },
+    [commit],
+  );
+
+  return { slots, addFiles, setPhoto, setCrop, remove, swap };
 }

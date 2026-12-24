@@ -70,19 +70,15 @@ function makeStripLayout(frameCount, includeDate) {
     footer,
     ...textBoxes,
     frameGap: gap,
-    scale: 1,
   };
 }
 
+/** Print geometry in design units. A story places a smaller print, `storyPrint`, on a tall card. */
 export function computeLayout(templateId, options = {}) {
   const { includeDate = true } = options;
-  if (templateId === 'strip' || templateId === 'strip-3' || templateId === 'strip-4') {
-    const frameCount = templateId === 'strip-4' ? 4 : options.frameCount === 4 ? 4 : 3;
-    return makeStripLayout(frameCount, includeDate);
-  }
-
-  if (templateId === 'polaroid') templateId = 'instant';
-  if (templateId === 'photo' || templateId === 'single') {
+  if (templateId === 'strip-3') return makeStripLayout(3, includeDate);
+  if (templateId === 'strip-4') return makeStripLayout(4, includeDate);
+  if (templateId === 'single') {
     const sourceWidth = Math.max(1, Number(options.imageWidth) || 1);
     const sourceHeight = Math.max(1, Number(options.imageHeight) || 1);
     const longEdge = Math.min(4096, Math.max(sourceWidth, sourceHeight));
@@ -97,14 +93,15 @@ export function computeLayout(templateId, options = {}) {
       footer: null,
       captionBox: null,
       dateBox: null,
-      scale,
     };
   }
 
   if (templateId === 'story') {
     const { width, height, inset } = templates.story;
-    const printFormat = options.printFormat === 'strip' ? 'strip' : 'polaroid';
-    const printRatio = printFormat === 'strip' ? 1 / 3 : 1080 / 1313;
+    const isStrip = options.storyPrint === 'strip-3';
+    const printRatio = isStrip
+      ? STRIP_CANVAS.width / STRIP_CANVAS.height
+      : templates.instant.width / templates.instant.height;
     const printWidth = Math.min(width - inset * 2, Math.floor((height - inset * 2) * printRatio));
     const printHeight = Math.round(printWidth / printRatio);
     return {
@@ -121,8 +118,6 @@ export function computeLayout(templateId, options = {}) {
         width: printWidth,
         height: printHeight,
       }),
-      printFormat,
-      scale: 1,
     };
   }
 
@@ -139,7 +134,6 @@ export function computeLayout(templateId, options = {}) {
     photos: [photo],
     footer,
     ...textBoxes,
-    scale: 1,
   };
 }
 
