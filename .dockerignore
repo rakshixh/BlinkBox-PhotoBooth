@@ -1,0 +1,12 @@
+.git
+.github
+.next
+node_modules
+out
+tests
+*.log
+*.md
+.env*
+Dockerfile
+compose.yaml
+.dockerignore

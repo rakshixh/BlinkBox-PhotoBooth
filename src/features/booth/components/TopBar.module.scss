@@ -1,0 +1,95 @@
+@use '@/styles/breakpoints' as *;
+
+.bar {
+  display: flex;
+  z-index: 2;
+  padding: calc(8px + var(--safe-top)) calc(14px + var(--safe-right)) 8px
+    calc(14px + var(--safe-left));
+  align-items: center;
+  border-bottom: var(--line);
+  background: var(--yellow);
+  gap: 8px;
+  grid-area: bar;
+
+  @include desktop {
+    padding-block: 12px;
+    padding-inline: 24px;
+  }
+
+  @include short {
+    padding-block: calc(4px + var(--safe-top)) 4px;
+  }
+
+  svg {
+    flex: none;
+  }
+
+  button {
+    display: inline-flex;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: var(--line);
+    border-radius: 99px;
+    box-shadow: var(--pop);
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
+
+    &:active:not(:disabled) {
+      box-shadow: 0 0 0 var(--ink);
+      transform: translateY(3px);
+    }
+  }
+}
+
+.brand {
+  display: flex;
+  margin-right: auto;
+  align-items: center;
+  font:
+    400 26px/1 var(--font-display),
+    serif;
+  gap: 8px;
+
+  @media (max-width: 419px) {
+    font-size: 22px;
+  }
+
+  // The smallest phones keep the name and drop the picture.
+  @media (max-width: 379px) {
+    font-size: 20px;
+
+    svg {
+      display: none;
+    }
+  }
+
+  @include desktop {
+    font-size: 32px;
+  }
+}
+
+.icon {
+  width: 44px;
+  flex: none;
+  padding: 0;
+  background: var(--paper);
+}
+
+.save {
+  min-width: 104px;
+  padding: 0 18px;
+  background: var(--paper);
+  font-weight: 700;
+  gap: 7px;
+
+  @media (max-width: 379px) {
+    min-width: 0;
+    padding: 0 12px;
+  }
+
+  &[data-ready='true'] {
+    background: var(--tomato);
+  }
+}

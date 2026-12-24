@@ -1,0 +1,67 @@
+.dialog {
+  width: min(420px, 100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: var(--line);
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 7px 8px 0 var(--ink);
+  color: var(--ink);
+
+  &::backdrop {
+    background: rgb(28 16 38 / 60%);
+  }
+}
+
+.body {
+  position: relative;
+  padding: 28px 26px 26px;
+
+  h2 {
+    margin: 12px 0 8px;
+    font:
+      400 30px/1.1 var(--font-display),
+      serif;
+  }
+
+  h3 {
+    margin: 22px 0 6px;
+    font-size: 17px;
+  }
+
+  > a {
+    display: inline-flex;
+    min-height: 44px;
+    margin-top: 14px;
+    align-items: center;
+    font-weight: 600;
+  }
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mist);
+  place-items: center;
+}
+
+.install {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 10px;
+  align-items: center;
+  justify-content: center;
+  border: var(--line);
+  border-radius: 99px;
+  background: var(--tomato);
+  box-shadow: var(--pop);
+  font-weight: 700;
+  gap: 8px;
+}

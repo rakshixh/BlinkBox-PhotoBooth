@@ -2,15 +2,27 @@
   "name": "blinkbox-photobooth",
   "version": "1.0.0",
   "private": true,
+  "description": "Make vintage photo prints and strips on your device.",
   "license": "MIT",
   "author": "rakshixh",
-  "description": "Make vintage photo prints and strips on your device.",
+  "homepage": "https://blinkbox-photobooth.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rakshixh/BlinkBox-PhotoBooth.git"
+  },
+  "bugs": "https://github.com/rakshixh/BlinkBox-PhotoBooth/issues",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "next dev --webpack --hostname 0.0.0.0",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
-    "format": "prettier --write \"**/*.{js,jsx,mjs,json,scss,md}\""
+    "format": "prettier --write .",
+    "test": "node --test tests/*.test.js",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm test && npm run build"
   },
   "dependencies": {
     "next": "^16.4.6",
@@ -19,7 +31,6 @@
     "sass": "^1.86.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.0",
     "eslint": "^9.22.0",
     "eslint-config-next": "^16.4.6",
     "prettier": "^3.5.3"

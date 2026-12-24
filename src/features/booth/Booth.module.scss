@@ -1,0 +1,47 @@
+@use '@/styles/breakpoints' as *;
+
+.booth {
+  display: grid;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  grid-template:
+    'bar' auto 'stage' minmax(0, 1fr) 'panel' clamp(196px, 35dvh, 330px)
+    'tabs' auto / minmax(0, 1fr);
+
+  @include wide {
+    grid-template:
+      'bar bar' auto
+      'stage tabs' auto
+      'stage panel' minmax(0, 1fr) / minmax(0, 1fr) clamp(330px, 36vw, 470px);
+  }
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  grid-area: stage;
+  place-items: center;
+  container-type: size;
+  background: repeating-conic-gradient(
+    from 4deg at 50% 60%,
+    var(--pink) 0deg 9deg,
+    var(--pink-light) 9deg 18deg
+  );
+}
+
+.panel {
+  overflow: hidden auto;
+  padding: 18px 16px 20px;
+  border-top: var(--line);
+  background: var(--paper);
+  grid-area: panel;
+  overscroll-behavior: contain;
+
+  @include wide {
+    padding: 22px calc(22px + var(--safe-right)) calc(28px + var(--safe-bottom)) 22px;
+    border-top: 0;
+    border-left: var(--line);
+  }
+}

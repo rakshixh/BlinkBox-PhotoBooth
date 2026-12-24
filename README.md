@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/icon.svg" alt="BlinkBox Photo Booth icon" width="88" height="88" />
+  <img src="src/app/icon.svg" alt="BlinkBox Photo Booth icon" width="88" height="88" />
 </p>
 
 <h1 align="center">BlinkBox Photo Booth</h1>
@@ -20,32 +20,44 @@ Turn the photos you love into printed-looking keepsakes in a few taps. Choose a 
 
 ## Make a keepsake
 
-| Format            | Photos | Result                                                                |
-| ----------------- | -----: | --------------------------------------------------------------------- |
-| **Single photo**  |      1 | A filtered JPEG with no added frame or background.                    |
-| **Polaroid**      |      1 | An instant-print frame with a background, caption, and optional date. |
-| **3-photo strip** |      3 | A classic vertical strip with individually framed photos.             |
-| **4-photo strip** |      4 | A longer strip for four moments.                                      |
-| **Mini print**    |      1 | A compact, portrait keepsake with a caption.                          |
-| **Story**         | 1 or 3 | A share-sized composition featuring a Polaroid or 3-photo strip.      |
+| Format             | Photos | Result                                                                 |
+| ------------------ | -----: | ---------------------------------------------------------------------- |
+| **Just the photo** |      1 | A filtered JPEG with no added frame or background.                     |
+| **Instant print**  |      1 | An instant-print frame with a background, caption, and optional date.  |
+| **3-photo strip**  |      3 | A classic vertical strip with individually framed photos.              |
+| **4-photo strip**  |      4 | A longer strip for four moments.                                       |
+| **Mini print**     |      1 | A compact, portrait keepsake with a caption.                           |
+| **Story**          | 1 or 3 | A share-sized composition featuring an instant print or 3-photo strip. |
 
-Every format has a live preview. For multi-photo prints, drag within a frame to reposition its crop, pinch or scroll to zoom, tap a frame to replace its photo, and use the frame controls to change the order. You can upload photos or capture them with your camera.
+Every format has a live preview. Tap an empty frame to add a photo. Tap a filled frame to zoom, move, replace, or remove it, and drag to reposition the crop. You can choose photos from your device, drop or paste them, or use your camera.
 
 ## Film looks
 
-BlinkBox selects Original by default, keeping the uploaded photo unchanged. You can also choose from four monochrome treatments inspired by classic photo booths, with tone, grain, and print wear shown in both the live preview and JPEG export.
+BlinkBox selects Original by default, keeping the uploaded photo unchanged. You can also choose from sixteen vintage looks, with tone, grain, and print wear shown in both the live preview and JPEG export. Each thumbnail in the picker shows the look on your own photo.
 
 - **Original** · Keep the photo as it is.
+- **Silver Booth** · Coin-operated silver print, 1950s.
+- **Silver Screen** · Glowing Hollywood studio portrait.
+- **Portrait 400** · Airy, warm wedding film.
+- **Instant ’74** · Milky instant print with soft focus.
+- **After Hours** · Night film with halos around bright lights.
+- **Hand-Tinted** · Silver print with colour painted back in.
+- **Platinum** · Soft, matte fine-art print.
+- **Selenium** · Crisp print with plum shadows.
+- **Gilt Sepia** · Chocolate shadows and honey midtones.
+- **Tintype** · Dark, dramatic 1860s metal plate.
+- **Slide ’58** · Deep reds and rich shadows.
+- **Three-Strip** · Bold early-cinema colour.
 - **Booth Sepia** · Coin-operated, 1962.
 - **Aged Strip** · Found in a grandparent's drawer.
 - **Smoky Vignette** · Moody, soft, a little mysterious.
 - **Clean Mono** · Sharp black & white, zero fuss.
 
-Choose Original to keep the photo unchanged, or select a film look and adjust its strength. Re-roll grain and dust on film looks. Aged Strip selects the matching Aged Paper background automatically; you can change the background afterwards. The four visual references used while tuning the film looks are kept in `docs/look-references/` and are not part of the app bundle.
+Choose Original to keep the photo unchanged, or select a film look and adjust its strength. Re-roll grain and dust on film looks. The Aged Paper background suits Aged Strip well. The four visual references used while tuning the classic looks are kept in `docs/look-references/` and are not part of the app bundle.
 
 ## Highlights
 
-- Four classic monochrome looks, an Original option, and fifteen print backgrounds.
+- Sixteen darkroom and colour film looks, an Original option, and fifteen print backgrounds.
 - Six keepsake formats, including one-photo, three-photo, and four-photo layouts.
 - Four caption styles, with an optional date and a choice to hide the BlinkBox mark.
 - JPEG export at high quality, with matching preview and output geometry.
@@ -56,7 +68,7 @@ Choose Original to keep the photo unchanged, or select a film look and adjust it
 
 ## Privacy and offline use
 
-BlinkBox has no photo-upload service, account system, or backend. Photos are decoded and edited locally in the browser. The service worker caches the app shell and same-origin static assets for offline revisits; it never caches photo files.
+BlinkBox has no photo-upload service, account system, or backend. The page itself is rendered on the server, but photos are decoded and edited only in the browser. A content security policy stops the page from contacting other sites, and a test checks that no code can send a photo. The service worker caches the app shell and same-origin static assets for offline revisits; it never caches photo files.
 
 Connect once to load the app and prepare its offline cache. After that, the app can reopen without a connection if your browser retains the cache. Camera access requires a secure browser context: use `localhost` while developing and HTTPS when deployed.
 
@@ -84,26 +96,62 @@ npm run build
 npm run start
 ```
 
+## Run with Docker
+
+With Docker installed, build and start the production app:
+
+```bash
+docker compose up --build -d
+```
+
+Open [http://localhost:3000](http://localhost:3000). If that port is taken, set `BLINKBOX_PORT` in your shell or in a `.env` file, for example `BLINKBOX_PORT=8080`. Stop the app with `docker compose down`.
+
+The image holds only the prebuilt site and a slim nginx server, with no Node.js, so it is about a 9 MB download. It runs as a non-root user with a read-only file system, and photos stay in the browser. Browsers allow the camera, installing, and offline use on `localhost` or over HTTPS, so put an HTTPS proxy in front of the container when you host it for other devices.
+
 ## Available scripts
 
-| Command          | Description                                                      |
-| ---------------- | ---------------------------------------------------------------- |
-| `npm run dev`    | Start the local development server.                              |
-| `npm run build`  | Create the production build.                                     |
-| `npm run start`  | Serve the production build.                                      |
-| `npm test`       | Run the look-renderer checks with Node's built-in test runner.   |
-| `npm run lint`   | Run ESLint with the Next.js core web vitals rules.               |
-| `npm run format` | Format JavaScript, JSON, SCSS, and Markdown files with Prettier. |
+| Command          | Description                                        |
+| ---------------- | -------------------------------------------------- |
+| `npm run dev`    | Start the development server.                      |
+| `npm run build`  | Create the production build.                       |
+| `npm run start`  | Serve the production build.                        |
+| `npm test`       | Run the tests with Node's built-in test runner.    |
+| `npm run lint`   | Run ESLint with the Next.js core web vitals rules. |
+| `npm run format` | Format the project with Prettier.                  |
+| `npm run check`  | Run everything that continuous integration runs.   |
+
+The service worker runs only in the production build, so use `npm run build` and `npm run start` to try offline use.
 
 ## How it works
 
-`lib/booth/layout.js` defines the print geometry in design units. `lib/booth/compose.js` uses that geometry to draw the keepsake, while `components/StripPreview/StripPreview.jsx` paints the same composition into the live preview canvas. `lib/booth/export.js` creates the JPEG from the same composition code.
+`src/engine/layout.js` defines the print geometry in design units. `src/engine/compose.js` draws a print from it at any scale, so the live preview and the JPEG share the same code.
 
-The four film looks and Original option live in `lib/booth/looks.js`. `lib/booth/looks/monochrome.js` contains the deterministic luminance, tone-map, diffusion, grain, vignette, and defect pipeline. Both the preview and export use it through `lib/booth/looks/renderLook.js`; larger photo renders run in a worker when the browser supports it, with a yielding Canvas2D fallback. Export contexts use sRGB and JPEG quality `0.92`.
+Photos are cropped and developed in a web worker (`src/engine/looks/worker.js`), which keeps the interface smooth. Browsers without worker canvas support run the same code on the main thread. Previews use a small copy of each photo, and `src/engine/previewQueue.js` skips straight to the newest edit. The full-size photo is decoded only while saving.
+
+The looks live in `src/engine/looks/catalog.js`. `film.js` renders the twelve film looks and `monochrome.js` renders the four classic looks.
 
 ### Add a film look
 
-Add a look object in `lib/booth/looks.js` with an `id`, `name`, short `note`, and `params`. The shared monochrome renderer reads its channel mix, levels, tone stops, diffusion, grain, vignette, and defect values; existing stages do not need a per-look implementation.
+Use `makeFilmLook` in `src/engine/looks/catalog.js`, then add its id to `lookGroups` so it appears in the picker. Every setting is optional.
+
+```js
+makeFilmLook('your-look-id', 'Your Look', 'A short mood line', {
+  exposure: 0.2,
+  matrix: [1.1, -0.05, -0.05, 0, 1, 0, 0, -0.05, 1.05], // or channelMix for black and white
+  halation: { threshold: 0.6, radius: 0.015, amount: 1, color: '#ff5426' },
+  curve: [
+    [0, 0.02],
+    [0.5, 0.5],
+    [1, 0.98],
+  ],
+  grain: { amount: 0.04, chroma: 0.3 },
+  vignette: { amount: 0.25, start: 0.5 },
+});
+```
+
+For black-and-white looks, `tones` maps brightness to colours, and `handColor` washes the photo's own colour back in.
+
+For a classic look, use `makeLook` with an `id`, `name`, short `note`, and `params`. The shared monochrome renderer reads its channel mix, levels, tone stops, diffusion, grain, vignette, and defect values; existing stages do not need a per-look implementation.
 
 ```js
 makeLook('your-look-id', 'Your Look', 'A short line about the mood.', {
@@ -117,26 +165,23 @@ makeLook('your-look-id', 'Your Look', 'A short line about the mood.', {
 });
 ```
 
-The existing four-frame strip is supported. The optional two-column by three-row print layout remains a future TODO.
-
-The look engine checks tonal endpoints and monotonicity, monochrome output, and seeded repeatability. The app uses the same composition and renderer for its preview and JPEG export.
-
 ## Project structure
 
 ```text
-app/                    Next.js routes, metadata, fonts, manifest, and global styles
-components/             Booth UI, camera/upload controls, preview, and reusable pickers
-data/data.js            Copy, backgrounds, caption styles, and shared booth settings
-hooks/                  Photo sessions and offline app-cache lifecycle
-lib/booth/              Layout, composition, export, looks, and worker rendering
-lib/downloadCanvas.js   JPEG save and Web Share helpers
-public/                 Service worker, install icons, and local illustration assets
-styles/                 Shared design tokens, Sass variables, and responsive mixins
+src/app/              Routes, metadata, manifest, and icons
+src/components/       Small server-friendly components shared by pages
+src/config/           Site details, print formats, papers, fonts, and caption styles
+src/engine/           Layout, drawing, looks, and export. No React and no app imports
+src/features/booth/   The photobooth: components, hooks, and saving
+src/features/pwa/     Service worker registration, installing, and the About dialog
+src/styles/           Design tokens and breakpoints
+public/               Service worker and install icons
+tests/                Tests for the engine, layouts, and privacy
 ```
 
 ## Contributing
 
-Ideas, bug reports, and code contributions are welcome. Open an issue or submit a pull request in the [BlinkBox Photo Booth repository](https://github.com/rakshixh/BlinkBox-PhotoBooth).
+Ideas, bug reports, and code contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and please follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

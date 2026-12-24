@@ -1,0 +1,224 @@
+@use '@/styles/breakpoints' as *;
+
+.print {
+  --room-x: 32px;
+  --room-y: 36px;
+
+  position: relative;
+  z-index: 1;
+  width: min(100cqw - var(--room-x), (100cqh - var(--room-y)) * var(--ratio));
+  aspect-ratio: var(--ratio);
+  background: #fff;
+  box-shadow:
+    0 0 0 2.5px var(--ink),
+    7px 8px 0 2.5px var(--ink);
+
+  @include desktop {
+    --room-x: 96px;
+    --room-y: 72px;
+  }
+
+  > canvas {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.frames {
+  position: absolute;
+  inset: 0;
+}
+
+.frame {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+
+  &[aria-pressed='true'] {
+    cursor: grab;
+    outline: 3px solid var(--cobalt);
+    outline-offset: 0;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  @include hover {
+    box-shadow: inset 0 0 0 3px var(--yellow);
+  }
+}
+
+.hello {
+  position: absolute;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  color: var(--ink);
+  font:
+    400 clamp(24px, 7cqw, 92px) / 1 var(--font-display),
+    serif;
+  gap: calc((100cqh - 36px) * var(--ratio) + 22px);
+  pointer-events: none;
+
+  @include desktop {
+    gap: calc((100cqh - 72px) * var(--ratio) + 48px);
+  }
+
+  span {
+    flex: 1;
+    transform: translateY(-34px) rotate(-6deg);
+
+    &:first-child {
+      text-align: right;
+    }
+
+    &:last-child {
+      transform: translateY(26px) rotate(-6deg);
+    }
+  }
+}
+
+.tools {
+  position: absolute;
+  z-index: 3;
+  bottom: 10px;
+  display: flex;
+  padding: 3px;
+  border-radius: 26px;
+  background: var(--ink);
+
+  // Tall strips leave room at the side, so the tools never cover a frame.
+  &[data-side='true'] {
+    top: 50%;
+    right: max(12px, 50cqw - (100cqh - 72px) * var(--ratio) / 2 - 86px);
+    bottom: auto;
+    flex-direction: column;
+    transform: translateY(-50%);
+
+    @include short {
+      flex-flow: column wrap;
+      height: 144px;
+    }
+  }
+
+  button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: #fff;
+    place-items: center;
+
+    @include hover {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+    }
+
+    &:focus-visible {
+      outline-color: var(--yellow);
+      outline-offset: -3px;
+    }
+  }
+}
+
+.camera {
+  position: relative;
+  overflow: hidden;
+  width: min(100cqw - 32px, (100cqh - 32px) * var(--ratio));
+  aspect-ratio: var(--ratio);
+  border: var(--line);
+  border-radius: 20px;
+  background: var(--ink);
+
+  > video,
+  > canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    object-fit: cover;
+  }
+
+  > video[data-mirrored='true'] {
+    transform: scaleX(-1);
+  }
+
+  > canvas[data-live='false'] {
+    visibility: hidden;
+  }
+}
+
+.cameraNote {
+  position: absolute;
+  display: grid;
+  padding: 20px;
+  align-content: center;
+  color: #fff;
+  gap: 14px;
+  inset: 0;
+  justify-items: center;
+  text-align: center;
+
+  button {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-weight: 700;
+  }
+}
+
+.shot {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--yellow);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.count {
+  position: absolute;
+  display: grid;
+  animation: count 1s ease-out;
+  color: #fff;
+  font:
+    400 min(50cqh, 200px) / 1 var(--font-display),
+    serif;
+  inset: 0;
+  place-items: center;
+  -webkit-text-stroke: 3px var(--ink);
+}
+
+.flash {
+  position: fixed;
+  z-index: 20;
+  background: #fff;
+  inset: 0;
+}
+
+@keyframes count {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+
+  25% {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,28 @@
+/// Stage and controls side by side: laptops, tablets on their side, and phones on their side.
+@mixin wide {
+  @media (min-width: 900px), (orientation: landscape) and (max-height: 540px) {
+    @content;
+  }
+}
+
+/// Large browser windows only.
+@mixin desktop {
+  @media (min-width: 900px) and (min-height: 541px) {
+    @content;
+  }
+}
+
+/// Phones on their side, where height is precious.
+@mixin short {
+  @media (orientation: landscape) and (max-height: 540px) {
+    @content;
+  }
+}
+
+@mixin hover {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @content;
+    }
+  }
+}
