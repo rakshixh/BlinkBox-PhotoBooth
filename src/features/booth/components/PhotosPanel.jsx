@@ -1,7 +1,10 @@
 import Icon from '@/components/Icon';
+import { DEFAULT_LOOK_ID, looks } from '@/engine/looks/catalog';
+import PhotoThumbnail from './PhotoThumbnail';
 import styles from './Panels.module.scss';
 import Switch from './Switch';
 
+const originalLook = looks.find(({ id }) => id === DEFAULT_LOOK_ID);
 const TIMERS = [3, 5, 10];
 
 export default function PhotosPanel({
@@ -95,9 +98,7 @@ export default function PhotosPanel({
             onClick={() => (photo ? onSelect(selected === index ? null : index) : onPick(index))}
           >
             {photo ? (
-              // Local blob URLs cannot use the image optimiser, and must not leave the device.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={photo.url} alt="" decoding="async" />
+              <PhotoThumbnail look={originalLook} source={photo.url} />
             ) : (
               <Icon name="plus" size={26} />
             )}

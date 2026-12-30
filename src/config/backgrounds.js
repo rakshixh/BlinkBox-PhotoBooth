@@ -3,7 +3,6 @@ export const backgrounds = [
   {
     id: 'paper-classic',
     name: 'Warm White',
-    note: 'Clean vintage paper',
     pattern: 'solid',
     baseColor: [255, 253, 248],
     inkColor: [80, 74, 64],
@@ -12,7 +11,6 @@ export const backgrounds = [
   {
     id: 'aged-paper',
     name: 'Aged Paper',
-    note: 'Worn cream photobooth stock',
     pattern: 'aged-paper',
     baseColor: [246, 243, 234],
     inkColor: [74, 67, 56],
@@ -21,7 +19,6 @@ export const backgrounds = [
   {
     id: 'paper-darkroom',
     name: 'Darkroom',
-    note: 'Deep charcoal paper',
     pattern: 'solid',
     baseColor: [41, 40, 35],
     inkColor: [244, 240, 232],
@@ -30,7 +27,6 @@ export const backgrounds = [
   {
     id: 'paper-blush',
     name: 'Dusty Blush',
-    note: 'Soft rose paper',
     pattern: 'solid',
     baseColor: [234, 215, 208],
     inkColor: [112, 76, 72],
@@ -39,7 +35,6 @@ export const backgrounds = [
   {
     id: 'paper-kraft',
     name: 'Aged Kraft',
-    note: 'Warm kraft paper',
     pattern: 'solid',
     baseColor: [203, 182, 143],
     inkColor: [73, 59, 44],
@@ -48,7 +43,6 @@ export const backgrounds = [
   {
     id: 'ivory-dots',
     name: 'Ivory Dots',
-    note: 'Retro polka dot paper',
     pattern: 'dots',
     baseColor: [248, 245, 238],
     inkColor: [80, 74, 64],
@@ -57,7 +51,6 @@ export const backgrounds = [
   {
     id: 'black-velvet',
     name: 'Black Velvet',
-    note: 'Classic booth curtain',
     pattern: 'velvet',
     baseColor: [41, 40, 35],
     inkColor: [255, 250, 242],
@@ -66,7 +59,6 @@ export const backgrounds = [
   {
     id: 'silver-stars',
     name: 'Silver Stars',
-    note: 'A little sparkle',
     pattern: 'stars',
     baseColor: [52, 51, 46],
     inkColor: [255, 250, 242],
@@ -75,7 +67,6 @@ export const backgrounds = [
   {
     id: 'red-curtain',
     name: 'Red Curtain',
-    note: 'Old-school booth drape',
     pattern: 'curtain',
     baseColor: [147, 67, 46],
     inkColor: [255, 250, 242],
@@ -84,7 +75,6 @@ export const backgrounds = [
   {
     id: 'cream-paper',
     name: 'Cream Paper',
-    note: 'Soft paper grain',
     pattern: 'paper-fiber',
     baseColor: [251, 249, 244],
     inkColor: [80, 74, 64],
@@ -93,7 +83,6 @@ export const backgrounds = [
   {
     id: 'glossy-black',
     name: 'Glossy Black Booth',
-    note: 'After-hours shine',
     pattern: 'gloss',
     baseColor: [34, 34, 32],
     inkColor: [244, 240, 232],
@@ -102,7 +91,6 @@ export const backgrounds = [
   {
     id: 'cherry-gingham',
     name: 'Cherry Gingham',
-    note: 'Picnic blanket red',
     pattern: 'gingham',
     baseColor: [247, 234, 224],
     inkColor: [79, 51, 45],
@@ -111,7 +99,6 @@ export const backgrounds = [
   {
     id: 'y2k-checkerboard',
     name: 'Y2K Checkerboard',
-    note: 'Playful retro squares',
     pattern: 'checkerboard',
     baseColor: [244, 239, 228],
     inkColor: [38, 36, 31],
@@ -120,7 +107,6 @@ export const backgrounds = [
   {
     id: 'film-negative',
     name: 'Film Negative Edge',
-    note: 'A little roll of film',
     pattern: 'negative-edge',
     baseColor: [50, 39, 34],
     inkColor: [249, 220, 183],
@@ -129,7 +115,6 @@ export const backgrounds = [
   {
     id: 'holographic-foil',
     name: 'Holographic Foil',
-    note: 'A subtle Y2K shimmer',
     pattern: 'holographic',
     baseColor: [239, 231, 237],
     inkColor: [67, 51, 69],

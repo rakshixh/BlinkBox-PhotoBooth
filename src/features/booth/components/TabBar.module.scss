@@ -27,10 +27,16 @@
     font-size: 13px;
     font-weight: 600;
     gap: 2px;
-    transition: background 0.15s;
+    transition:
+      background 0.15s,
+      color 0.15s;
 
-    @include hover {
-      background: rgb(255 255 255 / 14%);
+    // The selected tab keeps its own colours, so its dark text stays readable.
+    &:not([aria-selected='true']) {
+      @include hover {
+        background: rgb(255 255 255 / 14%);
+        color: var(--yellow);
+      }
     }
 
     @include short {

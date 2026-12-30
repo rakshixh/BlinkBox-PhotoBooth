@@ -18,6 +18,7 @@ export const getSecurityHeaders = (isProduction) => [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   // Development tools need eval and web sockets, so the policy applies to real builds.
   ...(isProduction ? [{ key: 'Content-Security-Policy', value: contentSecurityPolicy }] : []),
 ];

@@ -4,8 +4,8 @@ import { renderThumbnail } from '@/engine/looks/client';
 const WIDTH = 192;
 const HEIGHT = 168;
 
-/** Shows a look on the visitor's own photo. It is developed only once it scrolls into view. */
-export default function LookThumbnail({ look, source }) {
+/** A small copy of a photo in a given look. It is developed only once it scrolls into view. */
+export default function PhotoThumbnail({ look, source }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -21,7 +21,7 @@ export default function LookThumbnail({ look, source }) {
           if (isActive) canvas.getContext('2d').drawImage(image, 0, 0);
           image.close?.();
         } catch {
-          // The look can still be chosen by name.
+          // The button around the thumbnail still works.
         }
       },
       { rootMargin: '120px' },

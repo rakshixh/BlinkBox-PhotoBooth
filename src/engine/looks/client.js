@@ -1,3 +1,4 @@
+import { releaseImage } from '../canvas.js';
 import { developPhoto, releasePhoto } from './photo.js';
 
 /*
@@ -11,6 +12,13 @@ const pending = new Map();
 let worker;
 let workerFailed = false;
 let nextId = 1;
+
+function dropCached(key) {
+  const image = cache.get(key);
+  cache.delete(key);
+  // Anything drawing this image now finishes first.
+  setTimeout(() => releaseImage(image), 0);
+}
 
 function failWorker() {
   workerFailed = true;
@@ -92,7 +100,7 @@ export async function renderPhoto(options) {
   }
   const image = await develop(options);
   cache.set(key, image);
-  if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value);
+  if (cache.size > MAX_CACHED) dropCached(cache.keys().next().value);
   return image;
 }
 
@@ -104,5 +112,5 @@ export const renderCameraFrame = (options) => develop({ ...options, source: null
 export function forgetPhoto(source) {
   releasePhoto(source);
   worker?.postMessage({ release: source });
-  for (const key of cache.keys()) if (key.startsWith(`${source}|`)) cache.delete(key);
+  for (const key of cache.keys()) if (key.startsWith(`${source}|`)) dropCached(key);
 }

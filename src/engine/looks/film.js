@@ -1,3 +1,4 @@
+import { clamp, parseHex } from '../color.js';
 import { hashLookSeed, mulberry32 } from '../random.js';
 import { pace } from './pace.js';
 
@@ -16,10 +17,9 @@ const MAX_LAYER_EDGE = 320;
 const GRAIN_TILE = 1024;
 const GRAIN_UNITS = 1280;
 const DESIGN_WIDTH = 640;
-const TABLE_CACHE = new WeakMap();
+const toneTables = new WeakMap();
 let grainTile;
 
-const clamp = (value, min = 0, max = 1) => (value < min ? min : value > max ? max : value);
 const screen = (base, light) => 1 - (1 - clamp(base)) * (1 - clamp(light));
 
 const toLinear = Float32Array.from({ length: 256 }, (_, value) => (value / 255) ** 2.2);
@@ -32,12 +32,10 @@ const encodeScale = (ENCODE_STEPS - 1) / Math.sqrt(MAX_LINEAR);
 const encode = (linear) =>
   encodeTable[(Math.sqrt(clamp(linear, 0, MAX_LINEAR)) * encodeScale + 0.5) | 0];
 
-function parseColor(color) {
-  return [1, 3, 5].map((start) => Number.parseInt(color.slice(start, start + 2), 16) / 255);
-}
+const parseColor = (color) => parseHex(color).map((value) => value / 255);
 
 /** Bakes a smooth curve that never overshoots its [input, output] points. */
-export function buildCurve(points) {
+function buildCurve(points) {
   const last = points.length - 1;
   const slopes = points
     .slice(1)
@@ -71,7 +69,7 @@ export function buildCurve(points) {
 }
 
 function getTables(params) {
-  if (TABLE_CACHE.has(params)) return TABLE_CACHE.get(params);
+  if (toneTables.has(params)) return toneTables.get(params);
   const base = buildCurve(
     params.curve ?? [
       [0, 0],
@@ -91,7 +89,7 @@ function getTables(params) {
     ? base.map((value) => params.handColor.amount * (0.35 + 0.65 * Math.sin(Math.PI * value)))
     : null;
   const tables = { channels, wash };
-  TABLE_CACHE.set(params, tables);
+  toneTables.set(params, tables);
   return tables;
 }
 

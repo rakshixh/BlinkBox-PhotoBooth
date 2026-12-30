@@ -33,31 +33,51 @@ Every format has a live preview. Tap an empty frame to add a photo. Tap a filled
 
 ## Film looks
 
-BlinkBox selects Original by default, keeping the uploaded photo unchanged. You can also choose from sixteen vintage looks, with tone, grain, and print wear shown in both the live preview and JPEG export. Each thumbnail in the picker shows the look on your own photo.
+BlinkBox starts with Original, which keeps your photo unchanged. There are twenty-four looks to choose from, in the same four groups as the picker. Each thumbnail shows the look on your own photo, and the live preview matches the saved JPEG.
 
-- **Original** · Keep the photo as it is.
-- **Silver Booth** · Coin-operated silver print, 1950s.
-- **Silver Screen** · Glowing Hollywood studio portrait.
+### Colour film
+
 - **Portrait 400** · Airy, warm wedding film.
 - **Instant ’74** · Milky instant print with soft focus.
 - **After Hours** · Night film with halos around bright lights.
 - **Hand-Tinted** · Silver print with colour painted back in.
+- **Slide ’58** · Deep reds and rich shadows.
+- **Three-Strip** · Bold early-cinema colour.
+
+### Colour glow
+
+Modern colour looks with a soft glow around the bright parts of a photo.
+
+- **Velvet Hour** · Red, amber, and jade, like a romantic late-night film.
+- **Violet Hour** · Violet shadows against amber lights.
+- **Sugar Neon** · Teal shadows with a candy-pink glow.
+- **Powder Room** · Dreamy pastel pink haze.
+- **Lacquer** · Glossy, saturated magazine colour.
+- **Honey Sky** · Sunny golden glow.
+- **Long Exposure** · Candlelit studio Polaroid.
+- **Rainy Window** · Muted, painterly street film.
+
+### Darkroom
+
+- **Silver Booth** · Coin-operated silver print, 1950s.
+- **Silver Screen** · Glowing Hollywood studio portrait.
 - **Platinum** · Soft, matte fine-art print.
 - **Selenium** · Crisp print with plum shadows.
 - **Gilt Sepia** · Chocolate shadows and honey midtones.
 - **Tintype** · Dark, dramatic 1860s metal plate.
-- **Slide ’58** · Deep reds and rich shadows.
-- **Three-Strip** · Bold early-cinema colour.
+
+### Booth classics
+
 - **Booth Sepia** · Coin-operated, 1962.
 - **Aged Strip** · Found in a grandparent's drawer.
 - **Smoky Vignette** · Moody, soft, a little mysterious.
 - **Clean Mono** · Sharp black & white, zero fuss.
 
-Choose Original to keep the photo unchanged, or select a film look and adjust its strength. Re-roll grain and dust on film looks. The Aged Paper background suits Aged Strip well. The four visual references used while tuning the classic looks are kept in `docs/look-references/` and are not part of the app bundle.
+Use the Strength slider to make a look softer or stronger, and New grain to change its grain and dust pattern. The Aged Paper background suits Aged Strip well.
 
 ## Highlights
 
-- Sixteen darkroom and colour film looks, an Original option, and fifteen print backgrounds.
+- Twenty-four darkroom, colour film, and colour glow looks, an Original option, and fifteen print backgrounds.
 - Six keepsake formats, including one-photo, three-photo, and four-photo layouts.
 - Four caption styles, with an optional date and a choice to hide the BlinkBox mark.
 - JPEG export at high quality, with matching preview and output geometry.
@@ -68,7 +88,7 @@ Choose Original to keep the photo unchanged, or select a film look and adjust it
 
 ## Privacy and offline use
 
-BlinkBox has no photo-upload service, account system, or backend. The page itself is rendered on the server, but photos are decoded and edited only in the browser. A content security policy stops the page from contacting other sites, and a test checks that no code can send a photo. The service worker caches the app shell and same-origin static assets for offline revisits; it never caches photo files.
+BlinkBox has no photo-upload service, account system, or backend. The page itself is built ahead of time, and photos are decoded and edited only in the browser. A content security policy stops the page from contacting other sites, and a test checks that no code can send a photo. The service worker caches the app shell and same-origin static assets for offline revisits; it never caches photo files.
 
 Connect once to load the app and prepare its offline cache. After that, the app can reopen without a connection if your browser retains the cache. Camera access requires a secure browser context: use `localhost` while developing and HTTPS when deployed.
 
@@ -110,15 +130,18 @@ The image holds only the prebuilt site and a slim nginx server, with no Node.js,
 
 ## Available scripts
 
-| Command          | Description                                        |
-| ---------------- | -------------------------------------------------- |
-| `npm run dev`    | Start the development server.                      |
-| `npm run build`  | Create the production build.                       |
-| `npm run start`  | Serve the production build.                        |
-| `npm test`       | Run the tests with Node's built-in test runner.    |
-| `npm run lint`   | Run ESLint with the Next.js core web vitals rules. |
-| `npm run format` | Format the project with Prettier.                  |
-| `npm run check`  | Run everything that continuous integration runs.   |
+| Command                | Description                                                        |
+| ---------------------- | ------------------------------------------------------------------ |
+| `npm run dev`          | Start the development server.                                      |
+| `npm run build`        | Create the production build.                                       |
+| `npm run start`        | Serve the production build.                                        |
+| `npm test`             | Run the tests with Node's built-in test runner.                    |
+| `npm run lint`         | Run ESLint.                                                        |
+| `npm run format`       | Format the project with Prettier.                                  |
+| `npm run format:check` | Check the formatting without changing files.                       |
+| `npm run check`        | Run lint, the formatting check, the tests, and a production build. |
+
+Continuous integration runs `npm run check`, a check for known package vulnerabilities, and a Docker build.
 
 The service worker runs only in the production build, so use `npm run build` and `npm run start` to try offline use.
 
@@ -128,7 +151,7 @@ The service worker runs only in the production build, so use `npm run build` and
 
 Photos are cropped and developed in a web worker (`src/engine/looks/worker.js`), which keeps the interface smooth. Browsers without worker canvas support run the same code on the main thread. Previews use a small copy of each photo, and `src/engine/previewQueue.js` skips straight to the newest edit. The full-size photo is decoded only while saving.
 
-The looks live in `src/engine/looks/catalog.js`. `film.js` renders the twelve film looks and `monochrome.js` renders the four classic looks.
+The looks live in `src/engine/looks/catalog.js`. `film.js` renders the twenty film looks and `monochrome.js` renders the four classic looks.
 
 ### Add a film look
 
@@ -138,6 +161,7 @@ Use `makeFilmLook` in `src/engine/looks/catalog.js`, then add its id to `lookGro
 makeFilmLook('your-look-id', 'Your Look', 'A short mood line', {
   exposure: 0.2,
   matrix: [1.1, -0.05, -0.05, 0, 1, 0, 0, -0.05, 1.05], // or channelMix for black and white
+  soften: { amount: 0.2, radius: 0.012, glow: 0.2 },
   halation: { threshold: 0.6, radius: 0.015, amount: 1, color: '#ff5426' },
   curve: [
     [0, 0.02],
@@ -148,6 +172,8 @@ makeFilmLook('your-look-id', 'Your Look', 'A short mood line', {
   vignette: { amount: 0.25, start: 0.5 },
 });
 ```
+
+For a glow, `soften` blurs the photo slightly and lets its own colours bloom, while `halation` adds a tinted halo around bright lights. Shape the colour with `cast`, `matrix`, and `rgbCurves`. Looks in the Colour glow group are also tested on light to deep skin tones, so skin does not turn purple.
 
 For black-and-white looks, `tones` maps brightness to colours, and `handColor` washes the photo's own colour back in.
 
@@ -176,7 +202,9 @@ src/features/booth/   The photobooth: components, hooks, and saving
 src/features/pwa/     Service worker registration, installing, and the About dialog
 src/styles/           Design tokens and breakpoints
 public/               Service worker and install icons
-tests/                Tests for the engine, layouts, and privacy
+docker/               Writes the nginx settings for the Docker image
+tests/                Tests for the engine, layouts, looks, privacy, and security headers
+securityHeaders.mjs   Security headers shared by Next.js and nginx
 ```
 
 ## Contributing
