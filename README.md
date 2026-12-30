@@ -146,7 +146,7 @@ The image holds only the prebuilt site and a slim nginx server, with no Node.js,
 | `npm run format:check` | Check the formatting without changing files.                       |
 | `npm run check`        | Run lint, the formatting check, the tests, and a production build. |
 
-Continuous integration runs `npm run check`, a check for known package vulnerabilities, and a Docker build.
+Continuous integration runs `npm run check` and a check for known package vulnerabilities.
 
 The service worker runs only in the production build, so use `npm run build` and `npm run start` to try offline use.
 
