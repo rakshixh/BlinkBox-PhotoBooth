@@ -569,6 +569,39 @@ export const looks = Object.freeze([
     vignette: { amount: 0.42, start: 0.42 },
     uneven: 0.04,
   }),
+  makeFilmLook('rainy-window', 'Rainy Window', 'Muted, painterly street film', {
+    exposure: 0.08,
+    cast: [1.04, 1, 0.92],
+    matrix: [1.12, -0.1, -0.02, 0.08, 0.84, 0.08, 0.06, 0.14, 0.8],
+    soften: { amount: 0.36, radius: 0.009, glow: 0.14 },
+    halation: { threshold: 0.62, radius: 0.018, amount: 0.6, color: '#ffc890' },
+    curve: [
+      [0, 0.02],
+      [0.22, 0.12],
+      [0.5, 0.49],
+      [0.78, 0.83],
+      [1, 0.98],
+    ],
+    rgbCurves: [
+      [
+        [0, 0.05],
+        [0.5, 0.53],
+        [1, 0.98],
+      ],
+      [
+        [0, 0.065],
+        [0.5, 0.485],
+        [1, 0.94],
+      ],
+      [
+        [0, 0.09],
+        [0.5, 0.45],
+        [1, 0.83],
+      ],
+    ],
+    grain: { amount: 0.05, chroma: 0.6 },
+    vignette: { amount: 0.24, start: 0.48 },
+  }),
   makeLook('booth-sepia', 'Booth Sepia', 'Coin-operated, 1962', {
     channelMix: [0.3, 0.59, 0.11],
     blackPoint: 0.08,
@@ -652,6 +685,7 @@ export const lookGroups = [
       'lacquer',
       'honey-sky',
       'long-exposure',
+      'rainy-window',
     ],
   },
   {
