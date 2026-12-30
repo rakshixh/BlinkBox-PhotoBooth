@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Builds the site into plain files. None of this stage ends up in the final image.
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
