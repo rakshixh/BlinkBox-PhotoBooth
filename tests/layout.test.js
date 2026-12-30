@@ -10,13 +10,21 @@ const isInside = (inner, outer) =>
   inner.x + inner.width <= outer.width &&
   inner.y + inner.height <= outer.height;
 
-for (const { id, template, photoCount } of prints.filter(({ id }) => id !== 'story')) {
+for (const { id, template, photoCount } of prints.filter((print) => print.id !== 'story')) {
   test(`${id} has a frame for each photo and keeps everything on the paper`, () => {
     for (const dateText of ['', 'DEC 24, 2026']) {
       const layout = getPrintLayout({ template, photos: [], dateText });
       assert.equal(layout.photos.length, photoCount);
       layout.photos.forEach((photo) => assert.ok(isInside(photo, layout)));
-      if (layout.captionBox) assert.ok(isInside(layout.captionBox, layout));
+      if (layout.captionBox) {
+        assert.ok(isInside(layout.captionBox, layout));
+        // The caption block sits in the middle of the paper below the last photo.
+        const lastPhoto = layout.photos.at(-1);
+        const lastLine = layout.dateBox ?? layout.captionBox;
+        const above = layout.captionBox.y - (lastPhoto.y + lastPhoto.height);
+        const below = layout.height - (lastLine.y + lastLine.height);
+        assert.ok(Math.abs(above - below) <= 2, `${above} above, ${below} below`);
+      }
       assert.equal(Boolean(layout.dateBox), Boolean(dateText) && template !== 'single');
       layout.photos.slice(1).forEach((photo, index) => {
         const previous = layout.photos[index];

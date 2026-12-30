@@ -79,7 +79,6 @@ export default function Booth() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [hasPhotos]);
 
-  const look = byId(looks, design.lookId);
   const print = useMemo(
     () => ({
       template: byId(prints, design.printId).template,
@@ -132,11 +131,11 @@ export default function Booth() {
   const handleFiles = useCallback(
     async (files, slot = null) => {
       const added = await addFiles(files, slot);
-      if (!added) return;
+      if (added === 0) return;
       setIsCameraOn(false);
       setSelected(null);
       // The first complete print moves on to the looks, which is the natural next step.
-      if (files.length >= missing) goToLooks();
+      if (added >= missing) goToLooks();
     },
     [addFiles, goToLooks, missing],
   );
@@ -283,8 +282,7 @@ export default function Booth() {
       />
       <AboutDialog ref={aboutRef} />
       <span className="visually-hidden" aria-live="polite">
-        {isCapturing && capture.session.count ? capture.session.count : ''}
-        {look.name} look selected
+        {isCapturing ? capture.session.count : `${print.look.name} look selected`}
       </span>
     </section>
   );

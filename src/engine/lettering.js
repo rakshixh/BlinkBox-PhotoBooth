@@ -1,4 +1,4 @@
-import { rgba } from './backdrops.js';
+import { toRgba } from './color.js';
 
 function fitCaption(context, text, font, baseSize, minSize, maxWidth) {
   let size = baseSize;
@@ -33,7 +33,7 @@ export async function drawFooter(
   layout,
   { caption, dateText, captionStyle, background, scale, showMark },
 ) {
-  const color = rgba(background.inkColor);
+  const color = toRgba(background.inkColor);
   const fontStack = captionStyle?.fontFamily ?? 'Georgia, serif';
   const fontStyle = captionStyle?.fontStyle ?? 'italic';
   const weight = captionStyle?.weight ?? 500;
@@ -95,7 +95,7 @@ export async function drawFooter(
 export function drawStoryMark(context, layout, scale, background) {
   context.save();
   context.globalAlpha = 0.3;
-  context.fillStyle = rgba(background.inkColor);
+  context.fillStyle = toRgba(background.inkColor);
   context.textAlign = 'center';
   context.font = `${14 * scale}px Arial, sans-serif`;
   context.fillText('BlinkBox', (layout.width * scale) / 2, (layout.height - 38) * scale);

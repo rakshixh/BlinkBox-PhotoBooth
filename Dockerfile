@@ -8,7 +8,7 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY . .
 # The build downloads the Google fonts once, then the site serves them itself.
-RUN BUILD_STATIC=true npm run build && node docker/write-nginx-config.mjs /app/nginx.conf
+RUN BUILD_STATIC=true npm run build && node docker/writeNginxConfig.mjs /app/nginx.conf
 
 # Runs as a non-root user.
 FROM nginxinc/nginx-unprivileged:stable-alpine-slim

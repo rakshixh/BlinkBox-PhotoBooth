@@ -11,7 +11,7 @@ const templates = {
     width: 1080,
     height: 1720,
     photo: { x: 80, y: 80, width: 920, height: 1240 },
-    footer: { x: 0, y: 1320, width: 1080, height: 320 },
+    footer: { x: 0, y: 1320, width: 1080, height: 400 },
   },
   story: { width: 1080, height: 1920, inset: 72 },
 };
@@ -59,7 +59,7 @@ function makeStripLayout(frameCount, includeDate) {
     }),
   );
   const footerY = photos.at(-1).y + photos.at(-1).height;
-  const footer = integerRect({ x: 0, y: footerY, width, height: footerHeight });
+  const footer = integerRect({ x: 0, y: footerY, width, height: height - footerY });
   const textBoxes = getFooterTextBoxes(footer, includeDate, inset);
 
   return {
@@ -69,7 +69,6 @@ function makeStripLayout(frameCount, includeDate) {
     photos,
     footer,
     ...textBoxes,
-    frameGap: gap,
   };
 }
 
@@ -136,12 +135,3 @@ export function computeLayout(templateId, options = {}) {
     ...textBoxes,
   };
 }
-
-export const TEMPLATE_IDS = Object.freeze([
-  'single',
-  'instant',
-  'mini',
-  'strip-3',
-  'strip-4',
-  'story',
-]);

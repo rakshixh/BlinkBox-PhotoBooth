@@ -53,7 +53,7 @@ BlinkBox selects Original by default, keeping the uploaded photo unchanged. You 
 - **Smoky Vignette** · Moody, soft, a little mysterious.
 - **Clean Mono** · Sharp black & white, zero fuss.
 
-Choose Original to keep the photo unchanged, or select a film look and adjust its strength. Re-roll grain and dust on film looks. The Aged Paper background suits Aged Strip well. The four visual references used while tuning the classic looks are kept in `docs/look-references/` and are not part of the app bundle.
+Choose Original to keep the photo unchanged, or select a film look and adjust its strength. Re-roll grain and dust on film looks. The Aged Paper background suits Aged Strip well.
 
 ## Highlights
 

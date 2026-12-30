@@ -1,12 +1,11 @@
-import { get2dContext, makeCanvas } from '../canvas.js';
+import { get2dContext, makeCanvas, releaseImage } from '../canvas.js';
 import { renderFilmImageData } from './film.js';
-import { renderLookImageData } from './monochrome.js';
+import { renderMonochromeImageData } from './monochrome.js';
 
 const PREVIEW_EDGE = 1600;
 const EXPORT_EDGE = 4096;
 const MAX_PREVIEWS = 6;
 const previews = new Map();
-let lastExport = null;
 
 async function decode(source) {
   const blob = await (await fetch(source)).blob();
@@ -32,18 +31,12 @@ async function loadAtEdge(source, edge) {
   const height = Math.max(1, Math.round(sourceHeight * scale));
   const canvas = makeCanvas(width, height);
   get2dContext(canvas).drawImage(image, 0, 0, width, height);
-  image.close?.();
+  releaseImage(image);
   return canvas;
 }
 
-function loadPhoto(source, quality) {
-  if (quality === 'export') {
-    if (lastExport?.source !== source) {
-      releaseExport();
-      lastExport = { source, image: loadAtEdge(source, EXPORT_EDGE) };
-    }
-    return lastExport.image;
-  }
+/** The small copy used by previews and thumbnails. */
+function loadPreview(source) {
   const known = previews.get(source);
   const image = known ?? loadAtEdge(source, PREVIEW_EDGE);
   previews.delete(source);
@@ -53,18 +46,10 @@ function loadPhoto(source, quality) {
   return image;
 }
 
-const close = (image) => image.then((bitmap) => bitmap.close?.()).catch(() => {});
-
-function releaseExport() {
-  if (lastExport) close(lastExport.image);
-  lastExport = null;
-}
-
 export function releasePhoto(source) {
   const preview = previews.get(source);
   previews.delete(source);
-  if (preview) close(preview);
-  if (lastExport?.source === source) releaseExport();
+  preview?.then(releaseImage, () => {});
 }
 
 /** The part of the photo that fills a frame after zooming and repositioning. */
@@ -96,7 +81,9 @@ export async function developPhoto({
   designWidth = width,
   quality = 'preview',
 }) {
-  const image = bitmap ?? (await loadPhoto(source, quality));
+  const isExport = quality === 'export';
+  const image =
+    bitmap ?? (await (isExport ? loadAtEdge(source, EXPORT_EDGE) : loadPreview(source)));
   const canvas = makeCanvas(width, height);
   const context = get2dContext(canvas);
   const rect = getCropRect(
@@ -111,9 +98,11 @@ export async function developPhoto({
     context.scale(-1, 1);
   }
   context.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
+  // Full-size photos are large, so they are dropped before the look is developed.
+  if (isExport) releaseImage(image);
   if (look?.params && intensity > 0) {
     const pixels = context.getImageData(0, 0, width, height);
-    const render = look.renderer === 'film' ? renderFilmImageData : renderLookImageData;
+    const render = look.renderer === 'film' ? renderFilmImageData : renderMonochromeImageData;
     const developed = await render(pixels, { look, intensity, seed, designWidth });
     pixels.data.set(developed.data);
     context.putImageData(pixels, 0, 0);

@@ -1,8 +1,8 @@
+import { clamp, parseHex } from '../color.js';
 import { hashLookSeed, mulberry32 } from '../random.js';
 import { pace } from './pace.js';
 
-const LUT_CACHE = new WeakMap();
-const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+const toneTables = new WeakMap();
 
 function hashAt(seed, x, y) {
   let value = (seed ^ Math.imul(x + 1, 0x1f123bb5) ^ Math.imul(y + 1, 0x5f356495)) >>> 0;
@@ -13,28 +13,12 @@ function hashAt(seed, x, y) {
   return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
 }
 
-function parseColor(color) {
-  const value = color.replace('#', '');
-  const hex =
-    value.length === 3
-      ? value
-          .split('')
-          .map((part) => part + part)
-          .join('')
-      : value;
-  return [
-    Number.parseInt(hex.slice(0, 2), 16),
-    Number.parseInt(hex.slice(2, 4), 16),
-    Number.parseInt(hex.slice(4, 6), 16),
-  ];
-}
-
 function smoothstep(value) {
   const t = clamp(value);
   return t * t * (3 - 2 * t);
 }
 
-export function levelLuminance(value, params) {
+function levelLuminance(value, params) {
   const blackPoint = clamp(params.blackPoint ?? 0);
   const whitePoint = clamp(params.whitePoint ?? 1, blackPoint + 0.001, 1);
   const levelled = blackPoint + clamp(value) * (whitePoint - blackPoint);
@@ -53,23 +37,19 @@ function gradientColor(luminance, stops) {
   );
 }
 
-export function buildLookLut(lookOrParams) {
-  const params = lookOrParams.params ?? lookOrParams;
-  if (params && typeof params === 'object' && LUT_CACHE.has(params)) return LUT_CACHE.get(params);
-
-  const stops = (params.gradientStops ?? ['#000000', '#808080', '#ffffff']).map(parseColor);
+/** Maps each brightness from 0 to 255 to its printed colour. */
+function getToneTable(params) {
+  if (toneTables.has(params)) return toneTables.get(params);
+  const stops = params.gradientStops.map(parseHex);
   const blackPoint = clamp(params.blackPoint ?? 0);
   const whitePoint = clamp(params.whitePoint ?? 1, blackPoint + 0.001, 1);
   const table = new Uint8Array(256 * 3);
   for (let index = 0; index < 256; index += 1) {
     const levelled = levelLuminance(index / 255, params);
-    const normalized = clamp((levelled - blackPoint) / (whitePoint - blackPoint));
-    const color = gradientColor(normalized, stops);
-    table[index * 3] = Math.round(color[0]);
-    table[index * 3 + 1] = Math.round(color[1]);
-    table[index * 3 + 2] = Math.round(color[2]);
+    const color = gradientColor((levelled - blackPoint) / (whitePoint - blackPoint), stops);
+    table.set(color.map(Math.round), index * 3);
   }
-  if (params && typeof params === 'object') LUT_CACHE.set(params, table);
+  toneTables.set(params, table);
   return table;
 }
 
@@ -244,7 +224,8 @@ function sampleVignetteNoise(grid, x, y) {
   return top * (1 - ty) + bottom * ty;
 }
 
-export async function renderLookImageData(
+/** Develops one of the four classic black-and-white looks. */
+export async function renderMonochromeImageData(
   imageData,
   { look, intensity = 1, seed = 1, designWidth = imageData.width },
 ) {
@@ -263,7 +244,7 @@ export async function renderLookImageData(
   const redWeight = mixR / channelTotal;
   const greenWeight = mixG / channelTotal;
   const blueWeight = mixB / channelTotal;
-  let luminance = new Float32Array(count);
+  const luminance = new Float32Array(count);
   for (let index = 0, pixel = 0; pixel < count; pixel += 1, index += 4) {
     luminance[pixel] =
       (source[index] * redWeight +
@@ -277,7 +258,7 @@ export async function renderLookImageData(
   const sizeScale = width / 1000;
   const diffusion = params.diffusion ?? {};
   if ((diffusion.amount ?? 0) > 0) {
-    const radius = Math.max(1, Math.round((diffusion.radius ?? 0) * designWidth * pixelScale));
+    const radius = Math.max(1, Math.round((diffusion.radius ?? 0) * width));
     const blurred = await blurLuminance(luminance, width, height, radius);
     const amount = clamp(diffusion.amount);
     const glow = clamp(diffusion.glow ?? 0);
@@ -291,7 +272,7 @@ export async function renderLookImageData(
 
   const sharpen = params.sharpen ?? {};
   if ((sharpen.amount ?? 0) > 0) {
-    const radius = Math.max(1, Math.round((sharpen.radius ?? 0) * designWidth * pixelScale));
+    const radius = Math.max(1, Math.round((sharpen.radius ?? 0) * width));
     const blurred = await blurLuminance(luminance, width, height, radius);
     const amount = clamp(sharpen.amount, 0, 1);
     for (let index = 0; index < count; index += 1) {
@@ -302,7 +283,7 @@ export async function renderLookImageData(
 
   const lookSeed = hashLookSeed(seed, 0, look.id);
   addPhotoDefects(luminance, width, height, params, sizeScale, designWidth, pixelScale, lookSeed);
-  const table = buildLookLut(params);
+  const table = getToneTable(params);
   const vignette = params.vignette ?? {};
   const vignetteGrid = makeVignetteNoise(hashLookSeed(1, 0, look.id));
   const grain = params.grain ?? {};

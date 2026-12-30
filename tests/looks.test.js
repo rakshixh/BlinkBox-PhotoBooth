@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_LOOK_ID, lookGroups, looks } from '../src/engine/looks/catalog.js';
 import { renderFilmImageData } from '../src/engine/looks/film.js';
-import { renderLookImageData } from '../src/engine/looks/monochrome.js';
+import { renderMonochromeImageData } from '../src/engine/looks/monochrome.js';
 
 const SIZE = 48;
 const developed = looks.filter((look) => look.params);
@@ -15,7 +15,7 @@ function makePixels(paint) {
 }
 const gradient = () => makePixels((x, y) => [x * 5, y * 5, 255 - x * 5]);
 const develop = (look, pixels, options = {}) =>
-  (look.renderer === 'film' ? renderFilmImageData : renderLookImageData)(pixels, {
+  (look.renderer === 'film' ? renderFilmImageData : renderMonochromeImageData)(pixels, {
     look,
     intensity: 1,
     seed: 7,

@@ -1,3 +1,4 @@
+import { releaseImage } from './canvas.js';
 import { composePrint } from './compose.js';
 
 const JPEG_QUALITY = 0.92;
@@ -14,8 +15,6 @@ export async function exportPrint(print) {
       );
     });
   } finally {
-    // Safari holds on to canvas memory until the canvas is resized.
-    canvas.width = 1;
-    canvas.height = 1;
+    releaseImage(canvas);
   }
 }

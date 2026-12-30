@@ -1,5 +1,5 @@
 import { drawBackdrop } from './backdrops.js';
-import { get2dContext, makeCanvas } from './canvas.js';
+import { get2dContext, makeCanvas, releaseImage } from './canvas.js';
 import { computeLayout } from './layout.js';
 import { drawFooter, drawStoryMark } from './lettering.js';
 import { renderPhoto } from './looks/client.js';
@@ -57,6 +57,8 @@ export async function composePrint(print) {
     });
     if (isStale?.()) throw new StaleRenderError();
     context.drawImage(rendered, x, y, width, height);
+    // Previews are kept for the next edit. Full-size photos are used once.
+    if (print.quality === 'export') releaseImage(rendered);
   }
   context.restore();
 
@@ -96,6 +98,7 @@ async function composeStory(print) {
   context.shadowOffsetY = 18 * scale;
   context.drawImage(card, -width / 2, -height / 2, width, height);
   context.restore();
+  releaseImage(card);
   if (print.showMark) drawStoryMark(context, layout, scale, background);
   return canvas;
 }

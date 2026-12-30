@@ -15,3 +15,12 @@ export function get2dContext(canvas) {
   context.imageSmoothingQuality = 'high';
   return context;
 }
+
+/** Frees pixels right away. Browsers can otherwise hold on to them long after they are needed. */
+export function releaseImage(image) {
+  if (image.close) image.close();
+  else if (image.getContext) {
+    image.width = 1;
+    image.height = 1;
+  }
+}

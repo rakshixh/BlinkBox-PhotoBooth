@@ -2,16 +2,14 @@ import { useEffect, useRef } from 'react';
 import { drawBackdrop } from '@/engine/backdrops';
 
 const SIZE = 120;
+const PAPER = { width: 1000, height: 1000 };
+const SCALE = 0.4;
 
+/** The top corner of a paper, close enough to see its pattern. */
 export default function BackgroundSwatch({ background }) {
   const canvasRef = useRef(null);
   useEffect(() => {
-    const layout = { width: SIZE * 4, height: SIZE * 4 };
-    const context = canvasRef.current.getContext('2d');
-    context.save();
-    context.scale(2, 2);
-    drawBackdrop(context, layout, background, 0.25);
-    context.restore();
+    drawBackdrop(canvasRef.current.getContext('2d'), PAPER, background, SCALE);
   }, [background]);
   return <canvas ref={canvasRef} width={SIZE} height={SIZE} aria-hidden="true" />;
 }

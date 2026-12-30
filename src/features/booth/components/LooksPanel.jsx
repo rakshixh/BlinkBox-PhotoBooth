@@ -1,6 +1,6 @@
 import Icon from '@/components/Icon';
 import { lookGroups, looks } from '@/engine/looks/catalog';
-import LookThumbnail from './LookThumbnail';
+import PhotoThumbnail from './PhotoThumbnail';
 import styles from './Panels.module.scss';
 import sample from './look-sample.jpg';
 
@@ -41,7 +41,7 @@ export default function LooksPanel({ photo, lookId, intensity, onChange, onShuff
                   title={look.note}
                   onClick={() => onChange({ lookId: id })}
                 >
-                  <LookThumbnail look={look} source={photo?.url ?? sample.src} />
+                  <PhotoThumbnail look={look} source={photo?.url ?? sample.src} />
                   {look.name}
                 </button>
               );

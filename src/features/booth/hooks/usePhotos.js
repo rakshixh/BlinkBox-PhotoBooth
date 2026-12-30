@@ -11,12 +11,16 @@ function openPhoto(blob) {
   const url = URL.createObjectURL(blob);
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () =>
-      resolve({ url, width: image.naturalWidth, height: image.naturalHeight, crop: {} });
-    image.onerror = () => {
+    const fail = () => {
       URL.revokeObjectURL(url);
       reject(new Error('This photo could not be opened.'));
     };
+    image.onload = () => {
+      const { naturalWidth: width, naturalHeight: height } = image;
+      if (width > 0 && height > 0) resolve({ url, width, height, crop: {} });
+      else fail();
+    };
+    image.onerror = fail;
     image.src = url;
   });
 }
@@ -59,7 +63,10 @@ export function usePhotos(count, onMessage) {
     [commit],
   );
 
-  /** Fills the chosen slot first, then empty slots, then starts over from the first photo. */
+  /**
+   * Fills the chosen slot first, then empty slots, then starts over from the first photo.
+   * Returns how many photos were added.
+   */
   const addFiles = useCallback(
     async (fileList, start = null) => {
       const files = Array.from(fileList);
@@ -68,7 +75,7 @@ export function usePhotos(count, onMessage) {
       );
       if (images.length === 0) {
         if (files.length > 0) onMessage('That file is not a photo. Try a JPEG, PNG, or WebP.');
-        return false;
+        return 0;
       }
       const wanted = images.slice(0, count);
       const opened = await Promise.allSettled(wanted.map(openPhoto));
@@ -95,7 +102,7 @@ export function usePhotos(count, onMessage) {
         );
       else if (images.length > count)
         onMessage(`This print holds ${count}, so the first ${count} were used.`);
-      return photos.length > 0;
+      return photos.length;
     },
     [commit, count, onMessage],
   );

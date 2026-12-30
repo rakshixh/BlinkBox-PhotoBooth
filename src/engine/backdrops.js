@@ -1,46 +1,50 @@
+import { toRgba } from './color.js';
 import { hashText, mulberry32 } from './random.js';
 
-export const rgba = ([red = 0, green = 0, blue = 0, alpha = 1]) =>
-  `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+const FIBER_COUNT = 850;
 
-/** Paints a print background. `scale` converts design units to canvas pixels. */
-export function drawBackdrop(context, layout, background, scale) {
-  const seed = hashText(background.id);
-  const width = layout.width * scale;
-  const height = layout.height * scale;
-  context.fillStyle = rgba(background.baseColor);
+function fillGradient({ context, width, height }, from, to, stops) {
+  const gradient = context.createLinearGradient(...from, ...to);
+  stops.forEach(([position, color]) => gradient.addColorStop(position, color));
+  context.fillStyle = gradient;
   context.fillRect(0, 0, width, height);
-  const accent = rgba(background.accentColor ?? [0, 0, 0, 0]);
-  const spacing = 28 * (width / 1000);
+}
 
-  if (background.pattern === 'dots') {
-    context.fillStyle = accent;
-    for (let y = spacing / 2; y < height; y += spacing) {
-      for (let x = spacing / 2; x < width; x += spacing) {
+function paintDots({ context, width, height, unit, accent }) {
+  const step = 28 * unit;
+  context.fillStyle = accent;
+  for (let y = step / 2; y < height; y += step) {
+    for (let x = step / 2; x < width; x += step) {
+      context.beginPath();
+      context.arc(x, y, 2.2 * unit, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+}
+
+function paintStars({ context, width, height, unit, accent }) {
+  const step = 36 * unit;
+  context.strokeStyle = accent;
+  context.lineWidth = 1.8 * unit;
+  for (let y = step / 2; y < height; y += step) {
+    for (let x = step / 2; x < width; x += step) {
+      for (let ray = 0; ray < 3; ray += 1) {
+        const angle = (ray * Math.PI) / 3;
+        const dx = Math.cos(angle) * step * 0.28;
+        const dy = Math.sin(angle) * step * 0.28;
         context.beginPath();
-        context.arc(x, y, Math.max(1.5, (2.2 * width) / 1000), 0, Math.PI * 2);
-        context.fill();
+        context.moveTo(x - dx, y - dy);
+        context.lineTo(x + dx, y + dy);
+        context.stroke();
       }
     }
-  } else if (background.pattern === 'stars') {
-    context.strokeStyle = accent;
-    context.lineWidth = Math.max(1, (1.8 * width) / 1000);
-    const step = (36 * width) / 1000;
-    for (let y = step / 2; y < height; y += step) {
-      for (let x = step / 2; x < width; x += step) {
-        for (let ray = 0; ray < 3; ray += 1) {
-          const angle = (ray * Math.PI) / 3;
-          const dx = Math.cos(angle) * step * 0.28;
-          const dy = Math.sin(angle) * step * 0.28;
-          context.beginPath();
-          context.moveTo(x - dx, y - dy);
-          context.lineTo(x + dx, y + dy);
-          context.stroke();
-        }
-      }
-    }
-  } else if (background.pattern === 'velvet' || background.pattern === 'curtain') {
-    const step = ((background.pattern === 'velvet' ? 135 : 105) * width) / 1000;
+  }
+}
+
+const paintFolds =
+  (foldWidth) =>
+  ({ context, width, height, unit, accent }) => {
+    const step = foldWidth * unit;
     for (let x = 0; x < width; x += step) {
       const fold = context.createLinearGradient(x, 0, x + step, 0);
       fold.addColorStop(0, 'rgba(0,0,0,0)');
@@ -50,55 +54,62 @@ export function drawBackdrop(context, layout, background, scale) {
       context.fillStyle = fold;
       context.fillRect(x, 0, step, height);
     }
-  } else if (background.pattern === 'paper-fiber') {
-    const random = mulberry32(seed + 333);
-    context.lineWidth = Math.max(0.5, width / 1800);
-    for (let line = 0; line < 850; line += 1) {
-      const x = random() * width;
-      const y = random() * height;
-      context.strokeStyle = line % 2 ? accent : 'rgba(255,255,255,0.18)';
-      context.beginPath();
-      context.moveTo(x, y);
-      context.lineTo(x + ((random() - 0.5) * 30 * width) / 1000, y + (random() * 5 * width) / 1000);
-      context.stroke();
-    }
-  } else if (background.pattern === 'aged-paper') {
-    drawAgedPaper(context, width, height, seed, scale);
-  } else if (background.pattern === 'gloss') {
-    const shine = context.createLinearGradient(0, 0, width, height);
-    shine.addColorStop(0, 'rgba(255,255,255,0)');
-    shine.addColorStop(0.38, accent);
-    shine.addColorStop(0.52, 'rgba(255,255,255,0.03)');
-    shine.addColorStop(1, 'rgba(255,255,255,0)');
-    context.fillStyle = shine;
-    context.fillRect(0, 0, width, height);
-  } else if (background.pattern === 'gingham' || background.pattern === 'checkerboard') {
-    const step = ((background.pattern === 'gingham' ? 84 : 74) * width) / 1000;
-    context.fillStyle = accent;
-    for (let y = 0, row = 0; y < height; y += step, row += 1) {
-      for (let x = 0, column = 0; x < width; x += step, column += 1) {
-        if (
-          background.pattern === 'checkerboard' ? (row + column) % 2 === 0 : row % 2 === column % 2
-        ) {
-          context.fillRect(x, y, step, step);
-        }
-      }
-    }
-  } else if (background.pattern === 'negative-edge') {
-    drawNegativeEdge(context, width, height, scale, accent, rgba(background.inkColor));
-  } else if (background.pattern === 'holographic') {
-    const sheen = context.createLinearGradient(0, height, width, 0);
-    sheen.addColorStop(0, 'rgba(120,190,195,0.08)');
-    sheen.addColorStop(0.3, accent);
-    sheen.addColorStop(0.55, 'rgba(243,196,213,0.18)');
-    sheen.addColorStop(0.78, 'rgba(244,225,160,0.16)');
-    sheen.addColorStop(1, 'rgba(120,190,195,0.08)');
-    context.fillStyle = sheen;
-    context.fillRect(0, 0, width, height);
+  };
+
+function paintFibers({ context, width, height, unit, seed, accent }) {
+  const random = mulberry32(seed + 333);
+  context.lineWidth = Math.max(0.5, 0.55 * unit);
+  for (let line = 0; line < FIBER_COUNT; line += 1) {
+    const x = random() * width;
+    const y = random() * height;
+    context.strokeStyle = line % 2 ? accent : 'rgba(255,255,255,0.18)';
+    context.beginPath();
+    context.moveTo(x, y);
+    context.lineTo(x + (random() - 0.5) * 30 * unit, y + random() * 5 * unit);
+    context.stroke();
   }
 }
 
-function drawAgedPaper(context, width, height, seed, scale) {
+const paintSquares =
+  (size) =>
+  ({ context, width, height, unit, accent }) => {
+    const step = size * unit;
+    context.fillStyle = accent;
+    for (let y = 0, row = 0; y < height; y += step, row += 1)
+      for (let x = 0, column = 0; x < width; x += step, column += 1)
+        if ((row + column) % 2 === 0) context.fillRect(x, y, step, step);
+  };
+
+function paintGloss(paper) {
+  fillGradient(
+    paper,
+    [0, 0],
+    [paper.width, paper.height],
+    [
+      [0, 'rgba(255,255,255,0)'],
+      [0.38, paper.accent],
+      [0.52, 'rgba(255,255,255,0.03)'],
+      [1, 'rgba(255,255,255,0)'],
+    ],
+  );
+}
+
+function paintHolographic(paper) {
+  fillGradient(
+    paper,
+    [0, paper.height],
+    [paper.width, 0],
+    [
+      [0, 'rgba(120,190,195,0.08)'],
+      [0.3, paper.accent],
+      [0.55, 'rgba(243,196,213,0.18)'],
+      [0.78, 'rgba(244,225,160,0.16)'],
+      [1, 'rgba(120,190,195,0.08)'],
+    ],
+  );
+}
+
+function paintAgedPaper({ context, width, height, seed, scale }) {
   const random = mulberry32(seed);
   const unit = width / 1000;
   const cornerRadius = Math.max(width, height) * 0.2;
@@ -196,20 +207,57 @@ function drawAgedPaper(context, width, height, seed, scale) {
   context.restore();
 }
 
-function drawNegativeEdge(context, width, height, scale, accent, ink) {
-  const edgeWidth = Math.max(24, (46 * width) / 1000);
+function paintNegativeEdge({ context, width, height, unit, scale, accent, ink }) {
+  const edgeWidth = 46 * unit;
+  const holeSize = 17 * unit;
+  const gap = 24 * unit;
   context.fillStyle = accent;
   context.fillRect(0, 0, edgeWidth, height);
   context.fillRect(width - edgeWidth, 0, edgeWidth, height);
-  const holeSize = Math.max(9, (17 * width) / 1000);
-  const gap = Math.max(12, (24 * width) / 1000);
   context.fillStyle = ink;
-  for (let y = gap; y < height - gap; y += holeSize + gap) {
+  for (let y = gap; y + holeSize <= height - gap; y += holeSize + gap) {
     context.fillRect(edgeWidth * 0.28, y, edgeWidth * 0.44, holeSize);
     context.fillRect(width - edgeWidth * 0.72, y, edgeWidth * 0.44, holeSize);
   }
   context.fillStyle = 'rgba(249,220,183,0.82)';
-  context.font = `${Math.max(8, 13 * scale)}px monospace`;
+  context.font = `${13 * scale}px monospace`;
   context.textAlign = 'center';
   context.fillText('BLINK 400  ▸  12', width / 2, height - gap * 0.45);
+}
+
+const painters = {
+  dots: paintDots,
+  stars: paintStars,
+  velvet: paintFolds(135),
+  curtain: paintFolds(105),
+  'paper-fiber': paintFibers,
+  'aged-paper': paintAgedPaper,
+  gloss: paintGloss,
+  gingham: paintSquares(84),
+  checkerboard: paintSquares(74),
+  'negative-edge': paintNegativeEdge,
+  holographic: paintHolographic,
+};
+
+export const backdropPatterns = Object.freeze(['solid', ...Object.keys(painters)]);
+
+/**
+ * Paints a print background. `scale` converts design units to canvas pixels. Every size follows the
+ * width of the paper, so a small preview shows the same pattern as the JPEG.
+ */
+export function drawBackdrop(context, layout, background, scale) {
+  const width = layout.width * scale;
+  const height = layout.height * scale;
+  context.fillStyle = toRgba(background.baseColor);
+  context.fillRect(0, 0, width, height);
+  painters[background.pattern]?.({
+    context,
+    width,
+    height,
+    scale,
+    unit: width / 1000,
+    seed: hashText(background.id),
+    accent: toRgba(background.accentColor),
+    ink: toRgba(background.inkColor),
+  });
 }
