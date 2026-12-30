@@ -532,6 +532,43 @@ export const looks = Object.freeze([
     grain: { amount: 0.035, chroma: 0.3 },
     vignette: { amount: 0.1, start: 0.55 },
   }),
+  makeFilmLook('long-exposure', 'Long Exposure', 'Candlelit studio Polaroid', {
+    exposure: 0.16,
+    cast: [1.05, 1, 0.94],
+    matrix: [0.86, 0.12, 0.02, 0.08, 0.84, 0.08, 0.05, 0.16, 0.79],
+    soften: { amount: 0.52, radius: 0.013, glow: 0.24 },
+    halation: { threshold: 0.6, radius: 0.024, amount: 0.85, color: '#ffe2b0' },
+    curve: [
+      [0, 0.01],
+      [0.22, 0.155],
+      [0.5, 0.48],
+      [0.78, 0.82],
+      [1, 0.98],
+    ],
+    rgbCurves: [
+      [
+        [0, 0.05],
+        [0.25, 0.25],
+        [0.5, 0.55],
+        [1, 1],
+      ],
+      [
+        [0, 0.08],
+        [0.25, 0.27],
+        [0.5, 0.5],
+        [1, 0.945],
+      ],
+      [
+        [0, 0.12],
+        [0.25, 0.27],
+        [0.5, 0.43],
+        [1, 0.8],
+      ],
+    ],
+    grain: { amount: 0.03, chroma: 0.3 },
+    vignette: { amount: 0.42, start: 0.42 },
+    uneven: 0.04,
+  }),
   makeLook('booth-sepia', 'Booth Sepia', 'Coin-operated, 1962', {
     channelMix: [0.3, 0.59, 0.11],
     blackPoint: 0.08,
@@ -607,7 +644,15 @@ export const lookGroups = [
   },
   {
     name: 'Colour glow',
-    ids: ['velvet-hour', 'violet-hour', 'sugar-neon', 'powder-room', 'lacquer', 'honey-sky'],
+    ids: [
+      'velvet-hour',
+      'violet-hour',
+      'sugar-neon',
+      'powder-room',
+      'lacquer',
+      'honey-sky',
+      'long-exposure',
+    ],
   },
   {
     name: 'Darkroom',
