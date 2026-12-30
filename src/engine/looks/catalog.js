@@ -435,6 +435,39 @@ export const looks = Object.freeze([
     grain: { amount: 0.02 },
     vignette: { amount: 0.18, start: 0.5 },
   }),
+  makeFilmLook('powder-room', 'Powder Room', 'Dreamy pastel pink haze', {
+    exposure: 0.34,
+    cast: [1.04, 0.98, 1.04],
+    matrix: [0.9, 0.08, 0.02, 0.05, 0.88, 0.07, 0.05, 0.1, 0.85],
+    soften: { amount: 0.34, radius: 0.016, glow: 0.3 },
+    halation: { threshold: 0.62, radius: 0.024, amount: 0.8, color: '#ffb3d2' },
+    curve: [
+      [0, 0.01],
+      [0.25, 0.2],
+      [0.5, 0.52],
+      [0.78, 0.82],
+      [1, 0.97],
+    ],
+    rgbCurves: [
+      [
+        [0, 0.08],
+        [0.5, 0.57],
+        [1, 1],
+      ],
+      [
+        [0, 0.09],
+        [0.5, 0.5],
+        [1, 0.945],
+      ],
+      [
+        [0, 0.17],
+        [0.5, 0.555],
+        [1, 0.965],
+      ],
+    ],
+    grain: { amount: 0.028, chroma: 0.5 },
+    vignette: { amount: 0.1, start: 0.5 },
+  }),
   makeLook('booth-sepia', 'Booth Sepia', 'Coin-operated, 1962', {
     channelMix: [0.3, 0.59, 0.11],
     blackPoint: 0.08,
@@ -510,7 +543,7 @@ export const lookGroups = [
   },
   {
     name: 'Colour glow',
-    ids: ['velvet-hour', 'violet-hour', 'sugar-neon'],
+    ids: ['velvet-hour', 'violet-hour', 'sugar-neon', 'powder-room'],
   },
   {
     name: 'Darkroom',
