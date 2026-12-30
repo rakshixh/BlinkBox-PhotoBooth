@@ -399,6 +399,42 @@ export const looks = Object.freeze([
     grain: { amount: 0.04, chroma: 0.5 },
     vignette: { amount: 0.28, start: 0.5 },
   }),
+  makeFilmLook('sugar-neon', 'Sugar Neon', 'Teal and candy-pink glow', {
+    exposure: 0.15,
+    cast: [1.02, 1, 1.02],
+    matrix: [1.04, -0.03, -0.01, 0.02, 0.98, 0, 0, 0.04, 0.96],
+    soften: { amount: 0.24, radius: 0.013, glow: 0.28 },
+    halation: { threshold: 0.6, radius: 0.022, amount: 1.1, color: '#ff6fc4' },
+    curve: [
+      [0, 0],
+      [0.22, 0.175],
+      [0.5, 0.52],
+      [0.78, 0.85],
+      [1, 1],
+    ],
+    rgbCurves: [
+      [
+        [0, 0],
+        [0.25, 0.2],
+        [0.5, 0.56],
+        [1, 1],
+      ],
+      [
+        [0, 0.07],
+        [0.25, 0.28],
+        [0.5, 0.505],
+        [1, 0.955],
+      ],
+      [
+        [0, 0.12],
+        [0.25, 0.31],
+        [0.5, 0.55],
+        [1, 0.97],
+      ],
+    ],
+    grain: { amount: 0.02 },
+    vignette: { amount: 0.18, start: 0.5 },
+  }),
   makeLook('booth-sepia', 'Booth Sepia', 'Coin-operated, 1962', {
     channelMix: [0.3, 0.59, 0.11],
     blackPoint: 0.08,
@@ -474,7 +510,7 @@ export const lookGroups = [
   },
   {
     name: 'Colour glow',
-    ids: ['velvet-hour', 'violet-hour'],
+    ids: ['velvet-hour', 'violet-hour', 'sugar-neon'],
   },
   {
     name: 'Darkroom',
