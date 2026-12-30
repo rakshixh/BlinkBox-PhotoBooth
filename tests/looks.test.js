@@ -66,3 +66,32 @@ test('new grain changes the result', async () => {
   const second = await develop(look, gradient(), { seed: 2 });
   assert.notDeepEqual(first.data, second.data);
 });
+
+const skinTones = [
+  [246, 215, 196],
+  [226, 184, 154],
+  [198, 146, 110],
+  [160, 106, 74],
+  [112, 70, 48],
+];
+const glowLooks = lookGroups.find(({ name }) => name === 'Colour glow').ids;
+
+for (const id of glowLooks) {
+  test(`${id} keeps skin warm, from light to deep`, async () => {
+    const look = looks.find((item) => item.id === id);
+    for (const tone of skinTones) {
+      const { data } = await develop(
+        look,
+        makePixels(() => tone),
+      );
+      const [red, green, blue] = [0, 1, 2].map((channel) => {
+        let total = 0;
+        for (let index = channel; index < data.length; index += 4) total += data[index];
+        return total / (SIZE * SIZE);
+      });
+      assert.ok(red > blue && red > green, `${tone} became ${[red, green, blue]}`);
+      // Blue well above green would read as purple skin.
+      assert.ok(blue - green < red * 0.12, `${tone} turned purple: ${[red, green, blue]}`);
+    }
+  });
+}
