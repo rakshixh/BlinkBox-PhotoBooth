@@ -33,7 +33,7 @@ Every format has a live preview. Tap an empty frame to add a photo. Tap a filled
 
 ## Film looks
 
-BlinkBox selects Original by default, keeping the uploaded photo unchanged. You can also choose from sixteen vintage looks, with tone, grain, and print wear shown in both the live preview and JPEG export. Each thumbnail in the picker shows the look on your own photo.
+BlinkBox selects Original by default, keeping the uploaded photo unchanged. You can also choose from twenty-four looks, with tone, grain, and print wear shown in both the live preview and JPEG export. Each thumbnail in the picker shows the look on your own photo.
 
 - **Original** · Keep the photo as it is.
 - **Silver Booth** · Coin-operated silver print, 1950s.
@@ -57,7 +57,7 @@ Choose Original to keep the photo unchanged, or select a film look and adjust it
 
 ## Highlights
 
-- Sixteen darkroom and colour film looks, an Original option, and fifteen print backgrounds.
+- Twenty-four darkroom, colour film, and colour glow looks, an Original option, and fifteen print backgrounds.
 - Six keepsake formats, including one-photo, three-photo, and four-photo layouts.
 - Four caption styles, with an optional date and a choice to hide the BlinkBox mark.
 - JPEG export at high quality, with matching preview and output geometry.
@@ -128,7 +128,7 @@ The service worker runs only in the production build, so use `npm run build` and
 
 Photos are cropped and developed in a web worker (`src/engine/looks/worker.js`), which keeps the interface smooth. Browsers without worker canvas support run the same code on the main thread. Previews use a small copy of each photo, and `src/engine/previewQueue.js` skips straight to the newest edit. The full-size photo is decoded only while saving.
 
-The looks live in `src/engine/looks/catalog.js`. `film.js` renders the twelve film looks and `monochrome.js` renders the four classic looks.
+The looks live in `src/engine/looks/catalog.js`. `film.js` renders the twenty film looks and `monochrome.js` renders the four classic looks.
 
 ### Add a film look
 

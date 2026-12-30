@@ -4,7 +4,7 @@ import styles from './SiteInfo.module.scss';
 const steps = [
   ['Pick a print', 'Strips of three or four, instant prints, mini prints, and stories.'],
   ['Add your photos', 'Choose them from your device or strike a pose for the camera.'],
-  ['Develop a look', 'Sixteen film and darkroom looks, shown on your own photo.'],
+  ['Develop a look', 'Twenty-four film, glow and darkroom looks, shown on your own photo.'],
 ];
 
 /** Rendered on the server. Hidden on phones and in the installed app, where the booth fills the screen. */
