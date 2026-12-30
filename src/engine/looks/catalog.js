@@ -499,6 +499,39 @@ export const looks = Object.freeze([
     ],
     vignette: { amount: 0.16, start: 0.55 },
   }),
+  makeFilmLook('honey-sky', 'Honey Sky', 'Sunny golden glow', {
+    exposure: 0.3,
+    cast: [1.09, 1, 0.88],
+    matrix: [1.06, -0.04, -0.02, 0, 1.02, -0.02, 0, 0, 1],
+    soften: { amount: 0.24, radius: 0.015, glow: 0.26 },
+    halation: { threshold: 0.6, radius: 0.028, amount: 1, color: '#ffbf5e' },
+    curve: [
+      [0, 0.02],
+      [0.25, 0.23],
+      [0.5, 0.54],
+      [0.78, 0.84],
+      [1, 0.985],
+    ],
+    rgbCurves: [
+      [
+        [0, 0.05],
+        [0.5, 0.56],
+        [1, 1],
+      ],
+      [
+        [0, 0.05],
+        [0.5, 0.515],
+        [1, 0.965],
+      ],
+      [
+        [0, 0.1],
+        [0.5, 0.475],
+        [1, 0.86],
+      ],
+    ],
+    grain: { amount: 0.035, chroma: 0.3 },
+    vignette: { amount: 0.1, start: 0.55 },
+  }),
   makeLook('booth-sepia', 'Booth Sepia', 'Coin-operated, 1962', {
     channelMix: [0.3, 0.59, 0.11],
     blackPoint: 0.08,
@@ -574,7 +607,7 @@ export const lookGroups = [
   },
   {
     name: 'Colour glow',
-    ids: ['velvet-hour', 'violet-hour', 'sugar-neon', 'powder-room', 'lacquer'],
+    ids: ['velvet-hour', 'violet-hour', 'sugar-neon', 'powder-room', 'lacquer', 'honey-sky'],
   },
   {
     name: 'Darkroom',
