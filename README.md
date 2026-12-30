@@ -9,6 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/rakshixh/BlinkBox-PhotoBooth/actions/workflows/ci.yml"><img src="https://github.com/rakshixh/BlinkBox-PhotoBooth/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+</p>
+
+<p align="center">
   <a href="https://blinkbox-photobooth.vercel.app/">Open BlinkBox</a>
   ·
   <a href="https://github.com/rakshixh/BlinkBox-PhotoBooth">View the repository</a>

@@ -1,0 +1,44 @@
+name: Bug report
+description: Something is broken or looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting this. Issues are public, so only attach photos you are happy to share.
+        Please report security or privacy problems [privately](https://github.com/rakshixh/BlinkBox-PhotoBooth/security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include what you expected instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+      placeholder: |
+        1. Open the Looks tab
+        2. Choose Velvet Hour
+        3. Tap Save
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari 19
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where are you using BlinkBox?
+      options:
+        - In a browser tab
+        - Installed on the home screen or desktop
+        - Docker
+        - Local development
+    validations:
+      required: true

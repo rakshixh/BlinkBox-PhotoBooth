@@ -1,0 +1,13 @@
+# Groups the notes that GitHub writes for each release, using pull request labels.
+changelog:
+  categories:
+    - title: New
+      labels: [enhancement]
+    - title: Fixed
+      labels: [bug, accessibility]
+    - title: Documentation
+      labels: [documentation]
+    - title: Package updates
+      labels: [dependencies]
+    - title: Other changes
+      labels: ['*']
